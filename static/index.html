@@ -256,7 +256,7 @@
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(10, 132, 255, 0.42); }
     .btn-secondary { background: var(--seg-bg); color: var(--text); padding: 9px 16px; }
     .btn-secondary:hover { background: var(--border-strong); }
-    .btn-sm { padding: 6px 13px; font-size: 12px; color: #fff; }
+    .btn-sm { padding: 6px 13px; font-size: 12px; }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-ok:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-acc { background: var(--card-elev); color: var(--text); border: 1px solid var(--border); }
@@ -316,6 +316,32 @@
       padding: 22px; width: 100%; max-width: 440px; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.32);
       animation: modalPop 0.35s var(--ease);
     }
+    .modal-close {
+      width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card-elev); color: var(--muted); font-size: 18px; line-height: 1;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0; margin-left: auto;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+    .modal-close:hover { background: var(--border-strong); color: var(--text); border-color: transparent; }
+    .modal-close:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .side-col { display: flex; flex-direction: column; min-width: 0; }
+    .no-spots-alert {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: var(--danger-soft); border: 1px solid var(--adm-del-bd);
+      color: var(--danger); font-size: 13px; line-height: 1.45;
+    }
+    .no-spots-alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+    .no-spots-alert button {
+      background: none; border: none; padding: 0; color: inherit;
+      font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .adm-car-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 6px; padding: 5px 8px; border-radius: 10px;
+      background: var(--card-elev); border: 1px solid var(--border);
+    }
+    .adm-car-row:last-child { margin-bottom: 0; }
 
     /* Таблицы и скроллбары */
     .table-wrap { overflow-x: auto; padding-bottom: 4px; }
@@ -500,8 +526,8 @@
     }
     .adm-btn {
       height: 28px;
-      padding: 0 10px;
-      border-radius: 8px;
+      padding: 0 11px;
+      border-radius: 99px;
       font-size: 12px;
       font-weight: 600;
       border: 1px solid var(--border-strong);
@@ -531,9 +557,10 @@
     }
     .adm-btn-warn:hover { background: var(--adm-warn-bg-h); }
     .adm-btn-del {
-      margin-left: 6px;
+      margin-left: 4px;
       width: 28px;
       padding: 0;
+      border-radius: 50%;
       background: var(--adm-del-bg);
       border-color: var(--adm-del-bd);
       color: var(--adm-del-tx);
@@ -558,12 +585,12 @@
   
     /* === Hero Redesign === */
     .hero-pro {
-      background: var(--card, #ffffff);
-      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
-      border-radius: 22px;
-      padding: 28px 32px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
     .hero-pro-top {
       display: flex;
@@ -596,9 +623,9 @@
       align-items: center;
       gap: 16px;
       padding: 14px 20px;
-      border-radius: 16px;
-      background: rgba(0, 113, 227, 0.06);
-      border: 1px solid rgba(0, 113, 227, 0.16);
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(10, 132, 255, 0.24);
       min-width: 200px;
       flex-shrink: 0;
     }
@@ -644,7 +671,7 @@
       line-height: 1;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      color: #0071e3;
+      color: var(--accent);
     }
     .hero-pro-desc {
       margin-top: 20px;
@@ -660,8 +687,8 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #0071e3;
-      background: rgba(0, 113, 227, 0.09);
+      color: var(--accent);
+      background: var(--accent-soft);
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -754,14 +781,16 @@
     .desc-info-ico {
       width: 30px;
       height: 30px;
-      border-radius: 9px;
+      border-radius: 10px;
       background: var(--accent-soft);
+      color: var(--accent);
       display: grid;
       place-items: center;
       font-size: 15px;
       flex-shrink: 0;
       line-height: 1;
     }
+    .desc-info-ico svg { width: 16px; height: 16px; }
     .desc-info-content { min-width: 0; }
     .desc-info-lbl {
       font-size: 11px;
@@ -789,9 +818,10 @@
       font-weight: 600;
       line-height: 1.45;
     }
-    .desc-callout-ico { font-size: 15px; line-height: 1; flex-shrink: 0; }
+    .desc-callout-ico { display: grid; place-items: center; flex-shrink: 0; }
+    .desc-callout-ico svg { width: 16px; height: 16px; }
     @media (max-width: 640px) {
-      .hero-pro { padding: 20px; border-radius: 18px; }
+      .hero-pro, .card { padding: 18px; border-radius: 20px; }
       .spots-widget { width: 100%; justify-content: space-between; }
       .hero-pro-desc { flex-direction: column; gap: 8px; }
     }
@@ -850,6 +880,10 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-head"><h2>Оформление пропуска</h2></div>
+          <div id="no-spots-alert" class="no-spots-alert hidden">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2L17.6 16.4H2.4L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8V11.6M10 14.2H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <div><b>Свободных мест сейчас нет.</b> Новые заявки могут ждать освобождения места — вы можете <button type="button" onclick="openHelpModal()">написать администратору</button> для уточнения.</div>
+          </div>
           <div class="fields-row">
             <div class="field">
               <label for="reg-phone">Телефон (для звонка на шлагбаум)</label>
@@ -899,20 +933,21 @@
           <div id="pay-box" class="pay-sheet hidden"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h2>Проверить мой статус</h2></div>
-          <div class="field">
-            <label for="chk-phone">Номер телефона</label>
-            <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
+        <div class="side-col">
+          <div class="card">
+            <div class="card-head"><h2>Проверить мой статус</h2></div>
+            <div class="field">
+              <label for="chk-phone">Номер телефона</label>
+              <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
+            <div id="chk-result"></div>
           </div>
-          <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
-          <div id="chk-result"></div>
-          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-            <button class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Помощь / Написать администратору</button>
-            <button type="button" id="xsvc-open-btn" onclick="xsvcOpenForm()" class="btn btn-secondary" style="width:100%;margin-top:8px;">Заказать доп услугу</button>
 
-            <div id="xsvc-order-panel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
-              <div style="font-weight:600;margin-bottom:10px;">Заказ дополнительной услуги</div>
+          <div class="card">
+            <div class="card-head"><h2>Дополнительные услуги</h2></div>
+            <button type="button" id="xsvc-open-btn" onclick="xsvcOpenForm()" class="btn btn-secondary" style="width:100%;">Заказать доп услугу</button>
+            <div id="xsvc-order-panel" class="hidden">
               <div class="field">
                 <label for="xsvc-select">Услуга и стоимость</label>
                 <select id="xsvc-select" onchange="xsvcRenderPrice()"></select>
@@ -935,6 +970,12 @@
               <div id="xsvc-status-msg" class="msg"></div>
               <div id="xsvc-pay-box" class="pay-sheet hidden"></div>
             </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;"><h2>Помощь и поддержка</h2></div>
+            <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Есть вопрос по оплате, шлагбауму или парковочному месту?</p>
+            <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Написать администратору</button>
           </div>
         </div>
       </div>
@@ -1122,7 +1163,7 @@
           </div>
           <div class="table-wrap xsvc-table-scroll">
             <table>
-              <thead><tr><th>ID</th><th>Телефон</th><th>Машины</th><th>Ячейка</th><th>Действия</th></tr></thead>
+              <thead><tr><th>ID</th><th>Телефон</th><th>Машины (оплата авто)</th><th>Ячейка</th><th>Доступ (ячейка RTU)</th></tr></thead>
               <tbody id="users-body"></tbody>
             </table>
           </div>
@@ -1213,7 +1254,7 @@
           </div>
 
               <div id="prov-manual" class="prov-box" style="color:var(--muted); font-size:13px; margin:10px 0;">
-                Используются реквизиты СБП из вкладки «Основное → Настройки».
+                Клиенту будут показаны указанные выше реквизиты СБП; оплату подтверждает администратор.
               </div>
 
               <div id="prov-yookassa" class="prov-box hidden">
@@ -1262,9 +1303,9 @@
 
   <div id="help-modal" class="modal-bg hidden" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-card">
-      <div class="card-head">
+      <div class="card-head" style="flex-wrap:nowrap;">
         <h2>Написать администратору</h2>
-        <button class="btn btn-sm btn-secondary" onclick="closeHelpModal()">×</button>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeHelpModal()">×</button>
       </div>
       <div class="field">
         <label for="help-phone">Ваш телефон</label>
@@ -1356,6 +1397,19 @@
       const warnRe = /^(⚠️?|❗|‼️|🚨|🔥)\s*(.+)$/u;
       const infoRe = /^(📍|📌|💰|💳|💵|🕒|⏰|📞|📱|ℹ️|🚗|🏠|🛡︎?|🔒|🎁)\s*(.+)$/u;
       const checkSvg = '<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const warnSvg = '<svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2L17.6 16.4H2.4L10 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8V11.6M10 14.2H10.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      const svgPin = '<svg viewBox="0 0 20 20" fill="none"><path d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.16 13.04 2.7 10 2.7C6.96 2.7 4.5 5.16 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8.2" r="2" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const svgMoney = '<svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8.5H17.5" stroke="currentColor" stroke-width="1.6"/><path d="M6 12.5H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      const svgClock = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 6V10L12.8 11.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      const svgPhone = '<svg viewBox="0 0 20 20" fill="none"><path d="M6.2 3.5H8.5L9.6 6.8L8 7.9C8.8 9.6 10.4 11.2 12.1 12L13.2 10.4L16.5 11.5V13.8C16.5 15.1 15.4 16.2 14.1 16.1C8.3 15.6 4.4 11.7 3.9 5.9C3.8 4.6 4.9 3.5 6.2 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      const svgInfo = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2V13.5M10 6.5H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      const infoIconSvg = (ico) => {
+        if (ico === '📍' || ico === '📌' || ico === '🏠') return svgPin;
+        if (ico === '💰' || ico === '💳' || ico === '💵') return svgMoney;
+        if (ico === '🕒' || ico === '⏰') return svgClock;
+        if (ico === '📞' || ico === '📱') return svgPhone;
+        return svgInfo;
+      };
 
       const blocks = [];
       let featBuf = [];
@@ -1381,10 +1435,11 @@
         if (!infoBuf.length) return;
         const items = infoBuf.map(({ icon, text }) => {
           const m = text.match(/^([^:]{2,32}):\s*(.+)$/);
+          const icoHtml = infoIconSvg(icon);
           if (m) {
-            return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(capFirst(m[2]))}</div></div></div>`;
+            return `<div class="desc-info"><div class="desc-info-ico">${icoHtml}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(capFirst(m[2]))}</div></div></div>`;
           }
-          return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-val">${escapeHtml(text)}</div></div></div>`;
+          return `<div class="desc-info"><div class="desc-info-ico">${icoHtml}</div><div class="desc-info-content"><div class="desc-info-val">${escapeHtml(text)}</div></div></div>`;
         }).join('');
         blocks.push(`<div class="desc-info-grid">${items}</div>`);
         infoBuf = [];
@@ -1400,7 +1455,7 @@
         if (wm) {
           flushFeat();
           flushInfo();
-          blocks.push(`<div class="desc-callout"><span class="desc-callout-ico">${escapeHtml(wm[1])}</span><span>${escapeHtml(wm[2].trim())}</span></div>`);
+          blocks.push(`<div class="desc-callout"><span class="desc-callout-ico">${warnSvg}</span><span>${escapeHtml(wm[2].trim())}</span></div>`);
           continue;
         }
         const im = line.match(infoRe);
@@ -1439,6 +1494,8 @@
             if (d.free_spots === 0) dot.classList.add('empty');
             else if (d.free_spots <= 5) dot.classList.add('low');
           }
+          const noSpots = document.getElementById('no-spots-alert');
+          if (noSpots) noSpots.classList.toggle('hidden', d.free_spots > 0);
         }
         const descCard = document.getElementById('parking-desc-card');
         const descText = document.getElementById('parking-desc-text');
@@ -1710,7 +1767,7 @@
         free: 'Не активен'
       };
       document.getElementById('users-body').innerHTML = filtered.map(u => {
-        const cars = (u.vehicles || []).map(v => `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;"><b>${v.plate}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${v.spot}</span>` : `<button class="adm-btn adm-btn-spot" style="height:20px;padding:0 6px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:3px;margin-left:auto;"><button class="adm-btn" style="height:20px;padding:0 5px;font-size:11px;" title="Продлить на 1 день" onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:20px;padding:0 5px;font-size:11px;" title="Продлить на 30 дней" onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:20px;padding:0 6px;font-size:11px;" title="Сбросить оплату авто" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
+        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${v.plate}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${v.spot}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${v.plate}" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
         let slotHtml = '<span class="adm-meta">Нет доступа</span>';
         if (u.slot) {
           const stLabel = stMap[u.slot.status] || u.slot.status;
@@ -1727,10 +1784,10 @@
           <td>${slotHtml}</td>
           <td style="white-space:nowrap;">
             <div class="adm-actions">
-              <button class="adm-btn" onclick="adminGrant(${u.id}, 1)">+1д</button>
-              <button class="adm-btn adm-btn-ok" onclick="adminGrant(${u.id}, 30)">+30д</button>
+              <button class="adm-btn" title="Продлить ячейку RTU на 1 дн." onclick="adminGrant(${u.id}, 1)">Яч. +1д</button>
+              <button class="adm-btn adm-btn-ok" title="Продлить ячейку RTU на 30 дн." onclick="adminGrant(${u.id}, 30)">Яч. +30д</button>
               ${spotBtn}
-              <button class="adm-btn adm-btn-del" title="Отключить доступ" onclick="adminRevoke(${u.id})">×</button>
+              <button class="adm-btn adm-btn-del" title="Отключить номер в RTU5024" onclick="adminRevoke(${u.id})">×</button>
             </div>
           </td>
         </tr>`;
@@ -2917,9 +2974,9 @@
   </script>
   <div id="contract-modal" class="modal-bg hidden" onclick="if(event.target===this) closeContractModal()">
     <div class="modal-card wide">
-      <div class="card-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px;">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
         <h2>Договор аренды (публичная оферта)</h2>
-        <button type="button" class="adm-btn adm-btn-del" style="margin-left:auto;flex-shrink:0;" title="Закрыть" onclick="closeContractModal()">×</button>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeContractModal()">×</button>
       </div>
       <div class="contract-body" id="contract-text" onscroll="checkContractReadState()">1. Общие положения
 Настоящий документ является публичной офертой и определяет порядок предоставления доступа на парковку и размещения транспортного средства (ТС) Пользователя на условиях выбранного тарифа.
@@ -2947,9 +3004,9 @@
 
   <div id="privacy-modal" class="modal-bg hidden" onclick="if(event.target===this) closePrivacyModal()">
     <div class="modal-card wide">
-      <div class="card-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px;">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
         <h2>Политика конфиденциальности</h2>
-        <button type="button" class="adm-btn adm-btn-del" style="margin-left:auto;flex-shrink:0;" title="Закрыть" onclick="closePrivacyModal()">×</button>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closePrivacyModal()">×</button>
       </div>
       <div class="contract-body" id="privacy-text">1. Общие положения
 Настоящая Политика конфиденциальности определяет порядок обработки и защиты персональных данных пользователей сервиса парковки в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».
