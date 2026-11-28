@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Парковка" />
+  <meta name="apple-mobile-web-app-title" content="Лесная Парковка" />
+  <meta name="theme-color" content="#1b4d2a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='15' fill='%23ffffff' stroke='%231b4d2a' stroke-width='5'/%3E%3Cpath d='M16 44V16h12c6.5 0 10.5 3.6 10.5 9.2 0 5.7-4 9.3-10.5 9.3h-5.2V44H16zm6.8-15.2h4.7c2.6 0 4.2-1.3 4.2-3.6 0-2.2-1.6-3.5-4.2-3.5h-4.7v7.1z' fill='%2315241b'/%3E%3Cpath d='M44 26l-6.5 11h3.2l-4.7 8h16l-4.7-8h3.2L44 26z' fill='%231b4d2a'/%3E%3Cpath d='M33 35l-4.5 7.5h2.2l-3.2 5.5h11l-3.2-5.5h2.2L33 35z' fill='%231b4d2a'/%3E%3Cpath d='M18 53c9-5.5 21-7.5 34-4.5v5.5c-11-2-23-.5-34 4V53z' fill='%231b4d2a'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="/lesnaya_logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <title>Парковка — Доступ к парковке</title>
+  <title>Лесная Парковка — Доступ к парковке</title>
   <style>
     :root {
       color-scheme: light;
       --bg: #e6e6ea; --surface: rgba(255, 255, 255, 0.74); --card: #ffffff; --card-elev: #f2f2f5;
       --text: #1d1d1f; --muted: #6e6e73; --border: rgba(0, 0, 0, 0.06); --border-strong: rgba(0, 0, 0, 0.14);
-      --accent: #0a84ff; --accent-hover: #0071e3; --accent-soft: rgba(10, 132, 255, 0.12);
+      --accent: #1f6b3b; --accent-hover: #17522d; --accent-soft: rgba(31, 107, 59, 0.12);
       --ok: #248a3d; --ok-bright: #34c759; --ok-soft: rgba(48, 209, 88, 0.14);
       --warn: #b25000; --warn-soft: rgba(255, 159, 10, 0.15);
       --danger: #d70015; --danger-soft: rgba(255, 69, 58, 0.12);
@@ -35,7 +38,7 @@
         color-scheme: dark;
         --bg: #000000; --surface: rgba(28, 28, 30, 0.74); --card: #1c1c1e; --card-elev: #2c2c2e;
         --text: #f5f5f7; --muted: #a1a1a6; --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.18);
-        --accent: #0a84ff; --accent-hover: #409cff; --accent-soft: rgba(10, 132, 255, 0.2);
+        --accent: #34b868; --accent-hover: #46cc7a; --accent-soft: rgba(52, 184, 104, 0.18);
         --ok: #30d158; --ok-bright: #30d158; --ok-soft: rgba(48, 209, 88, 0.16);
         --warn: #ff9f0a; --warn-soft: rgba(255, 159, 10, 0.16);
         --danger: #ff453a; --danger-soft: rgba(255, 69, 58, 0.16);
@@ -63,7 +66,7 @@
     .prog {
       position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
       transform-origin: 0 50%; transform: scaleX(0);
-      background: linear-gradient(90deg, #0a84ff, #38bdf8, #0071e3);
+      background: linear-gradient(90deg, #1b4d2a, #34b868, #1f6b3b);
     }
 
     body.modal-open { overflow: hidden; }
@@ -78,13 +81,17 @@
       max-width: 1200px; margin: 0 auto; padding: 12px clamp(12px, 2.5vw, 24px);
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.03em; }
-    .brand-dot {
-      width: 28px; height: 28px; border-radius: 9px;
-      background: linear-gradient(145deg, #0a84ff, #0071e3); color: #fff;
-      display: grid; place-items: center; font-size: 14px; font-weight: 800;
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35);
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(27, 77, 42, 0.24);
     }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
     .segmented { display: inline-flex; background: var(--seg-bg); padding: 4px; border-radius: 99px; gap: 2px; }
     .seg-btn {
       border: none; background: transparent; color: var(--muted); padding: 6px 16px;
@@ -107,7 +114,7 @@
       transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
     }
     .stat-tile:hover { transform: translate3d(0, -4px, 0) scale(1.015); box-shadow: var(--shadow-h); }
-    .stat-tile:first-child { background: linear-gradient(155deg, #0a84ff, #5e5ce6); color: #fff; border: none; }
+    .stat-tile:first-child { background: linear-gradient(155deg, #1b4d2a, #2b7a48); color: #fff; border: none; }
     .stat-tile:first-child .stat-label { color: rgba(255, 255, 255, 0.78); }
     .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: clamp(17px, 1.7vw, 22px); font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -250,10 +257,10 @@
     .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; pointer-events: none; transform: none; }
     .btn-primary {
-      width: 100%; background: linear-gradient(135deg, #0a84ff, #0071e3); color: #fff; margin-top: 8px;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28);
+      width: 100%; background: linear-gradient(135deg, #257a44, #18542e); color: #fff; margin-top: 8px;
+      box-shadow: 0 6px 18px rgba(27, 77, 42, 0.30);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(10, 132, 255, 0.42); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(27, 77, 42, 0.44); }
     .btn-secondary { background: var(--seg-bg); color: var(--text); padding: 9px 16px; }
     .btn-secondary:hover { background: var(--border-strong); }
     .btn-sm { padding: 6px 13px; font-size: 12px; }
@@ -465,7 +472,7 @@
   
   
   
-    /* Эффектный статичный сине-голубой фон */
+    /* Статичный хвойно-зелёный фон в стиле «Лесной Парковки» */
     body::before {
       content: "";
       position: fixed;
@@ -473,11 +480,11 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 12% 0%, rgba(10, 132, 255, 0.30), transparent 46%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.24), transparent 44%),
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 113, 227, 0.18), transparent 65%),
-        repeating-linear-gradient(135deg, rgba(10, 132, 255, 0.04) 0px, rgba(10, 132, 255, 0.04) 1px, transparent 1px, transparent 18px),
-        radial-gradient(rgba(10, 132, 255, 0.16) 1.2px, transparent 1.2px);
+        radial-gradient(circle at 12% 0%, rgba(27, 77, 42, 0.26), transparent 48%),
+        radial-gradient(circle at 88% 12%, rgba(52, 184, 104, 0.20), transparent 46%),
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(31, 107, 59, 0.16), transparent 65%),
+        repeating-linear-gradient(135deg, rgba(27, 77, 42, 0.045) 0px, rgba(27, 77, 42, 0.045) 1px, transparent 1px, transparent 18px),
+        radial-gradient(rgba(27, 77, 42, 0.14) 1.2px, transparent 1.2px);
       background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
       mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
@@ -485,11 +492,11 @@
     @media (prefers-color-scheme: dark) {
       body::before {
         background:
-          radial-gradient(circle at 14% 0%, rgba(10, 132, 255, 0.38), transparent 48%),
-          radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.26), transparent 45%),
-          radial-gradient(ellipse 85% 55% at 50% -8%, rgba(2, 132, 199, 0.22), transparent 65%),
-          repeating-linear-gradient(135deg, rgba(56, 189, 248, 0.045) 0px, rgba(56, 189, 248, 0.045) 1px, transparent 1px, transparent 18px),
-          radial-gradient(rgba(125, 211, 252, 0.12) 1.2px, transparent 1.2px);
+          radial-gradient(circle at 14% 0%, rgba(34, 128, 68, 0.42), transparent 50%),
+          radial-gradient(circle at 88% 14%, rgba(20, 83, 45, 0.36), transparent 48%),
+          radial-gradient(ellipse 85% 55% at 50% -8%, rgba(52, 184, 104, 0.18), transparent 65%),
+          repeating-linear-gradient(135deg, rgba(52, 184, 104, 0.045) 0px, rgba(52, 184, 104, 0.045) 1px, transparent 1px, transparent 18px),
+          radial-gradient(rgba(134, 239, 172, 0.11) 1.2px, transparent 1.2px);
         background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
       }
     }
@@ -625,7 +632,7 @@
       padding: 14px 20px;
       border-radius: 18px;
       background: var(--accent-soft);
-      border: 1px solid rgba(10, 132, 255, 0.24);
+      border: 1px solid rgba(31, 107, 59, 0.28);
       min-width: 200px;
       flex-shrink: 0;
     }
@@ -850,10 +857,21 @@
   <div class="prog" id="prog"></div>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-dot">P</div>
-        <span>Парковка</span>
-      </div>
+      <a href="/" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="58" height="58" rx="15" fill="#ffffff" stroke="#1b4d2a" stroke-width="5"/>
+            <path d="M16 44V16h12c6.5 0 10.5 3.6 10.5 9.2 0 5.7-4 9.3-10.5 9.3h-5.2V44H16zm6.8-15.2h4.7c2.6 0 4.2-1.3 4.2-3.6 0-2.2-1.6-3.5-4.2-3.5h-4.7v7.1z" fill="#15241b"/>
+            <path d="M44 26l-6.5 11h3.2l-4.7 8h16l-4.7-8h3.2L44 26z" fill="#1b4d2a"/>
+            <path d="M33 35l-4.5 7.5h2.2l-3.2 5.5h11l-3.2-5.5h2.2L33 35z" fill="#1b4d2a"/>
+            <path d="M18 53c9-5.5 21-7.5 34-4.5v5.5c-11-2-23-.5-34 4V53z" fill="#1b4d2a"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Лесная Парковка</span>
+          <span class="brand-sub">Платная парковка</span>
+        </div>
+      </a>
       <a href="/" id="admin-back-link" class="btn btn-sm btn-secondary hidden">На сайт</a>
     </div>
   </header>
