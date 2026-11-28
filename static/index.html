@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Парковка" />
@@ -23,6 +23,11 @@
       --seg-bg: rgba(118, 118, 128, 0.14); --seg-active: #ffffff;
       --toggle-off: rgba(120, 120, 128, 0.24);
       --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%236e6e73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      --adm-ok-bg: rgba(36, 138, 61, 0.12); --adm-ok-bd: rgba(36, 138, 61, 0.30); --adm-ok-tx: #1b6e2f; --adm-ok-bg-h: rgba(36, 138, 61, 0.20);
+      --adm-spot-bg: rgba(10, 132, 255, 0.10); --adm-spot-bd: rgba(10, 132, 255, 0.28); --adm-spot-tx: #0066cc; --adm-spot-bg-h: rgba(10, 132, 255, 0.18);
+      --adm-del-bg: rgba(215, 0, 21, 0.10); --adm-del-bd: rgba(215, 0, 21, 0.26); --adm-del-tx: #c40014; --adm-del-bg-h: rgba(215, 0, 21, 0.18);
+      --adm-warn-bg: rgba(178, 80, 0, 0.12); --adm-warn-bd: rgba(178, 80, 0, 0.30); --adm-warn-tx: #9a4500; --adm-warn-bg-h: rgba(178, 80, 0, 0.20);
+      --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-h: rgba(0, 0, 0, 0.30);
       --ease: cubic-bezier(.16, 1, .3, 1);
     }
     @media (prefers-color-scheme: dark) {
@@ -38,6 +43,11 @@
         --shadow-h: 0 18px 40px rgba(0, 0, 0, 0.65);
         --seg-bg: rgba(118, 118, 128, 0.26); --seg-active: #3a3a3c;
         --toggle-off: rgba(120, 120, 128, 0.36);
+        --adm-ok-bg: rgba(34, 197, 94, 0.16); --adm-ok-bd: rgba(34, 197, 94, 0.35); --adm-ok-tx: #4ade80; --adm-ok-bg-h: rgba(34, 197, 94, 0.26);
+        --adm-spot-bg: rgba(56, 189, 248, 0.12); --adm-spot-bd: rgba(56, 189, 248, 0.32); --adm-spot-tx: #7dd3fc; --adm-spot-bg-h: rgba(56, 189, 248, 0.22);
+        --adm-del-bg: rgba(239, 68, 68, 0.12); --adm-del-bd: rgba(239, 68, 68, 0.30); --adm-del-tx: #f87171; --adm-del-bg-h: rgba(239, 68, 68, 0.24);
+        --adm-warn-bg: rgba(245, 158, 11, 0.16); --adm-warn-bd: rgba(245, 158, 11, 0.35); --adm-warn-tx: #fbbf24; --adm-warn-bg-h: rgba(245, 158, 11, 0.26);
+        --scroll-thumb: rgba(255, 255, 255, 0.18); --scroll-thumb-h: rgba(255, 255, 255, 0.30);
         --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       }
     }
@@ -56,14 +66,16 @@
       background: linear-gradient(90deg, #0a84ff, #38bdf8, #0071e3);
     }
 
+    body.modal-open { overflow: hidden; }
+
     /* Шапка */
     .topbar {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky; top: 0; z-index: 30; width: 100%;
       backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
       background: var(--surface); border-bottom: 1px solid var(--border);
-    max-width: 1160px; margin: 0 auto; }
+    }
     .topbar-inner {
-      max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+      max-width: 1200px; margin: 0 auto; padding: 12px clamp(12px, 2.5vw, 24px);
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.03em; }
@@ -81,22 +93,8 @@
     .seg-btn:hover:not(.active) { color: var(--text); }
     .seg-btn.active { background: var(--seg-active); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
 
-    /* Контейнер и Hero */
+    /* Контейнер */
     .wrap { max-width: 1200px; margin: 0 auto; padding: 20px clamp(12px, 2.5vw, 24px) 48px; }
-    .hero {
-      background: linear-gradient(155deg, var(--card), var(--card-elev));
-      border-radius: 26px; padding: 26px 24px; margin-bottom: 14px;
-      box-shadow: var(--shadow); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-    }
-    .hero h1 { font-size: clamp(24px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.06; }
-    .hero p { color: var(--muted); font-size: 15px; margin-top: 6px; max-width: 46ch; }
-    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .h-badge {
-      padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
-      background: var(--card-elev); color: var(--text); border: 1px solid var(--border);
-    }
-    .h-badge.acc { background: linear-gradient(135deg, #0a84ff, #0071e3); color: #fff; border: none; }
 
     .grid-2 { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -232,6 +230,7 @@
       transition: transform 0.35s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.35s var(--ease);
     }
     .tariff-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06); }
+    .tariff-card:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .tariff-card.selected {
       border-color: var(--accent); background: var(--accent-soft);
       box-shadow: inset 0 0 0 1.5px var(--accent), 0 8px 20px rgba(10, 132, 255, 0.14);
@@ -248,6 +247,8 @@
       cursor: pointer; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.2s, color 0.2s; gap: 6px;
     }
     .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; pointer-events: none; transform: none; }
     .btn-primary {
       width: 100%; background: linear-gradient(135deg, #0a84ff, #0071e3); color: #fff; margin-top: 8px;
       box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28);
@@ -466,48 +467,21 @@
         background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
       }
     }
-    header, .topbar, .navbar, .header {
-      box-sizing: border-box;
-    }
-    .topbar-inner, .header-inner, .nav-inner {
-      max-width: var(--container-w, 1200px);
-      margin-left: auto;
-      margin-right: auto;
-    }
-    /* Убираем  из поля промокода */
-    input[placeholder*=""], input[value*=""] {
-      /* подстраховка на уровне атрибутов ниже */
-    }
 
 
-    /* Шапка на всю ширину, контент выровнен точно по краю карточек */
-    header, .topbar {
-      width: 100% !important;
-      max-width: none !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      box-sizing: border-box;
-    }
-    header > *, .topbar > *, .topbar-inner, .header-inner {
-      max-width: var(--container-w, var(--max-w, 1160px));
-      margin-left: auto !important;
-      margin-right: auto !important;
-      box-sizing: border-box;
-    }
 
-
-        /* === ADMIN TABLES & SCROLL === */
+    /* === ADMIN TABLES & SCROLL === */
     .xsvc-table-scroll {
       max-height: 330px;
       overflow-y: auto;
       overflow-x: auto;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,.18) transparent;
+      scrollbar-color: var(--scroll-thumb) transparent;
     }
     .xsvc-table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .xsvc-table-scroll::-webkit-scrollbar-track { background: transparent; }
-    .xsvc-table-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 99px; }
-    .xsvc-table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3); }
+    .xsvc-table-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+    .xsvc-table-scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); }
 
     .xsvc-table-scroll thead th {
       position: sticky;
@@ -539,26 +513,32 @@
     }
     .adm-btn:hover { background: var(--border-strong); }
     .adm-btn-ok {
-      background: rgba(34,197,94,.16);
-      border-color: rgba(34,197,94,.35);
-      color: #4ade80;
+      background: var(--adm-ok-bg);
+      border-color: var(--adm-ok-bd);
+      color: var(--adm-ok-tx);
     }
-    .adm-btn-ok:hover { background: rgba(34,197,94,.26); }
+    .adm-btn-ok:hover { background: var(--adm-ok-bg-h); }
     .adm-btn-spot {
-      background: rgba(56,189,248,.12);
-      border-color: rgba(56,189,248,.32);
-      color: #7dd3fc;
+      background: var(--adm-spot-bg);
+      border-color: var(--adm-spot-bd);
+      color: var(--adm-spot-tx);
     }
-    .adm-btn-spot:hover { background: rgba(56,189,248,.22); }
+    .adm-btn-spot:hover { background: var(--adm-spot-bg-h); }
+    .adm-btn-warn {
+      background: var(--adm-warn-bg);
+      border-color: var(--adm-warn-bd);
+      color: var(--adm-warn-tx);
+    }
+    .adm-btn-warn:hover { background: var(--adm-warn-bg-h); }
     .adm-btn-del {
       margin-left: 6px;
       width: 28px;
       padding: 0;
-      background: rgba(239,68,68,.12);
-      border-color: rgba(239,68,68,.3);
-      color: #f87171;
+      background: var(--adm-del-bg);
+      border-color: var(--adm-del-bd);
+      color: var(--adm-del-tx);
     }
-    .adm-btn-del:hover { background: rgba(239,68,68,.24); }
+    .adm-btn-del:hover { background: var(--adm-del-bg-h); }
     .adm-spot-tag {
       display: inline-block;
       margin-left: 6px;
@@ -566,9 +546,9 @@
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
-      background: rgba(56,189,248,.12);
-      color: #7dd3fc;
-      border: 1px solid rgba(56,189,248,.25);
+      background: var(--adm-spot-bg);
+      color: var(--adm-spot-tx);
+      border: 1px solid var(--adm-spot-bd);
     }
     .adm-meta {
       color: var(--muted);
@@ -755,11 +735,11 @@
           <div class="card-head"><h2>Оформление пропуска</h2></div>
           <div class="fields-row">
             <div class="field">
-              <label>Телефон (для звонка на шлагбаум)</label>
+              <label for="reg-phone">Телефон (для звонка на шлагбаум)</label>
               <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
             </div>
             <div class="field">
-              <label>Госномер автомобиля</label>
+              <label for="reg-plate">Госномер автомобиля</label>
               <input id="reg-plate" type="text" autocapitalize="characters" placeholder="А123ВС777" oninput="updatePlatePreview(this.value)" />
               <div id="plate-preview" class="plate-preview hidden">
                 <div class="plate-main" id="pl-main">А 123 ВС</div>
@@ -768,11 +748,11 @@
             </div>
           </div>
           <div class="field">
-            <label>Марка и модель (необязательно)</label>
+            <label for="reg-model">Марка и модель (необязательно)</label>
             <input id="reg-model" type="text" placeholder="Например, Geely Atlas Pro" />
           </div>
           <div class="field">
-            <label>Промокод (если есть)</label>
+            <label for="reg-promo">Промокод (если есть)</label>
             <div class="promo-row">
               <input id="reg-promo" type="text" autocapitalize="characters" placeholder="" />
               <button class="btn btn-secondary" type="button" onclick="applyPromo()">Применить</button>
@@ -783,21 +763,21 @@
             <label>Тариф</label>
             <div id="tariff-list" class="tariff-grid"></div>
           </div>
-          <div class="agree-box">
+          <label class="agree-box" style="cursor:pointer;">
             <input id="reg-agree" type="checkbox" onclick="handleAgreementCheckboxClick(event)" />
             <span>
               Я принимаю условия
-              <button type="button" class="agree-link" onclick="openContractModal()">договора аренды / публичной оферты</button>
+              <button type="button" class="agree-link" onclick="event.preventDefault(); openContractModal()">договора аренды / публичной оферты</button>
             </span>
-          </div>
-          <label class="agree-box" style="margin-top:6px;">
+          </label>
+          <label class="agree-box" style="margin-top:6px; cursor:pointer;">
             <input id="reg-pd-agree" type="checkbox" />
             <span>
               Я даю согласие на обработку персональных данных в соответствии с 152-ФЗ и принимаю условия
-              <button type="button" class="agree-link" onclick="openPrivacyModal()">политики конфиденциальности</button>.
+              <button type="button" class="agree-link" onclick="event.preventDefault(); openPrivacyModal()">политики конфиденциальности</button>.
             </span>
           </label>
-          <button class="btn btn-primary" onclick="registerAndPay()">Перейти к оплате</button>
+          <button type="button" class="btn btn-primary" onclick="registerAndPay(this)">Перейти к оплате</button>
           <div id="reg-msg" class="msg"></div>
           <div id="pay-box" class="pay-sheet hidden"></div>
         </div>
@@ -805,10 +785,10 @@
         <div class="card">
           <div class="card-head"><h2>Проверить мой статус</h2></div>
           <div class="field">
-            <label>Номер телефона</label>
+            <label for="chk-phone">Номер телефона</label>
             <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
           </div>
-          <button class="btn btn-primary" onclick="checkStatus()">Показать статус</button>
+          <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
           <div id="chk-result"></div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
             <button class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Помощь / Написать администратору</button>
@@ -817,23 +797,23 @@
             <div id="xsvc-order-panel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
               <div style="font-weight:600;margin-bottom:10px;">Заказ дополнительной услуги</div>
               <div class="field">
-                <label>Услуга и стоимость</label>
+                <label for="xsvc-select">Услуга и стоимость</label>
                 <select id="xsvc-select" onchange="xsvcRenderPrice()"></select>
                 <div id="xsvc-price-hint" style="margin-top:4px;font-size:12px;font-weight:600;color:var(--accent);"></div>
               </div>
               <div class="field">
-                <label>Место</label>
+                <label for="xsvc-spot">Место</label>
                 <input id="xsvc-spot" type="text" placeholder="Например, 14" />
               </div>
               <div class="field">
-                <label>Номер телефона</label>
+                <label for="xsvc-phone">Номер телефона</label>
                 <input id="xsvc-phone" type="tel" inputmode="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
               </div>
               <div class="field">
-                <label>Комментарий</label>
+                <label for="xsvc-comment">Комментарий</label>
                 <input id="xsvc-comment" type="text" placeholder="Комментарий к заказу (необязательно)" />
               </div>
-              <button type="button" onclick="xsvcSubmitOrder()" class="btn btn-primary">Оплатить</button>
+              <button type="button" onclick="xsvcSubmitOrder(this)" class="btn btn-primary">Оплатить</button>
               <button type="button" id="xsvc-bottom-close-btn" onclick="xsvcCloseForm()" class="btn btn-secondary" style="width:100%;margin-top:8px;">Скрыть</button>
               <div id="xsvc-status-msg" class="msg"></div>
               <div id="xsvc-pay-box" class="pay-sheet hidden"></div>
@@ -848,7 +828,7 @@
       <div class="card no-print" id="admin-login" style="max-width: 400px; margin: 30px auto;">
         <div class="card-head"><h2>Вход для администратора</h2></div>
         <div class="field">
-          <label>Пароль</label>
+          <label for="adm-pass">Пароль</label>
           <input id="adm-pass" type="password" placeholder="••••••••" />
         </div>
         <button class="btn btn-primary" onclick="loadAdmin()">Войти</button>
@@ -1076,7 +1056,7 @@
           <div class="card" id="pay-auth-box" style="max-width:420px; margin:20px auto;">
             <div class="card-head"><h2>Доступ к настройкам платежей</h2></div>
             <div class="field">
-              <label>Дополнительный пароль</label>
+              <label for="pay-pass">Дополнительный пароль</label>
               <input id="pay-pass" type="password" placeholder="••••••••" />
             </div>
             <button class="btn btn-primary" onclick="unlockPayments()">Открыть платежи</button>
@@ -1091,7 +1071,7 @@
                 <button id="btn-autorenew" class="btn btn-sm btn-secondary" onclick="toggleAutoRenew()">Автоподписки: Выключены</button>
               </div>
               <div class="field">
-                <label>Активный платёжный сервис</label>
+                <label for="pay-provider">Активный платёжный сервис</label>
                 <select id="pay-provider" onchange="renderProviderFields()">
                   <option value="manual">Ручной перевод по СБП (подтверждение админом)</option>
                   <option value="yookassa">ЮKassa (карты, СБП, автосписания)</option>
@@ -1170,11 +1150,11 @@
         <button class="btn btn-sm btn-secondary" onclick="closeHelpModal()">×</button>
       </div>
       <div class="field">
-        <label>Ваш телефон</label>
+        <label for="help-phone">Ваш телефон</label>
         <input id="help-phone" type="tel" inputmode="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
       </div>
       <div class="field">
-        <label>Сообщение</label>
+        <label for="help-text">Сообщение</label>
         <textarea id="help-text" rows="4" placeholder="Опишите ваш вопрос..."></textarea>
       </div>
       <button class="btn btn-primary" onclick="sendSupport(this)">Отправить</button>
@@ -1290,7 +1270,7 @@
         const finalPrice = Math.max(0, Math.round(t.price * (100 - disc) / 100));
         const priceHtml = disc ? `<span class="t-old">${t.price} ₽</span>${finalPrice} ₽` : `${t.price} ₽`;
         return `
-          <div class="tariff-card ${t.id === selectedTariffId ? 'selected' : ''}" onclick="selectTariff(${t.id})">
+          <div class="tariff-card ${t.id === selectedTariffId ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${t.id === selectedTariffId ? 'true' : 'false'}" onclick="selectTariff(${t.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTariff(${t.id});}">
             <div><div class="t-name">${t.name}</div>${t.description ? `<div class="t-desc">${t.description}</div>` : ''}</div>
             <span class="t-price">${priceHtml}</span>
           </div>
@@ -1343,7 +1323,7 @@
       btn.className = 'btn btn-sm btn-ok';
     }
 
-    async function registerAndPay() {
+    async function registerAndPay(btn) {
       if (!document.getElementById('reg-agree').checked) {
         const errEl = document.getElementById('reg-msg');
         errEl.textContent = 'Прочитайте и примите условия договора перед оплатой.';
@@ -1377,10 +1357,21 @@
         msg.className = 'msg err';
         return;
       }
-      const r = await fetch('/api/register', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
-      });
-      const data = await r.json();
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Оформление...'; }
+      let r, data;
+      try {
+        r = await fetch('/api/register', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+        });
+        data = await r.json().catch(() => ({}));
+      } catch (e) {
+        msg.textContent = 'Ошибка соединения с сервером. Попробуйте ещё раз.';
+        msg.className = 'msg err';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       if (r.ok) {
         if (promoInp.value.trim() && !data.promo_code) {
           promoInp.value = '';
@@ -1425,13 +1416,23 @@
       }
     }
 
-            async function checkStatus() {
+    async function checkStatus(btn) {
       const box = document.getElementById('chk-result');
       const phone = document.getElementById('chk-phone').value.trim();
       if (!phone) return;
-      const r = await fetch('/api/status/' + encodeURIComponent(phone));
-      if (!r.ok) { box.innerHTML = '<div class="msg err">Номер не найден в базе.</div>'; return; }
-      const d = await r.json();
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Поиск...'; }
+      let r, d;
+      try {
+        r = await fetch('/api/status/' + encodeURIComponent(phone));
+        if (!r.ok) { box.innerHTML = '<div class="msg err">Номер не найден в базе.</div>'; return; }
+        d = await r.json();
+      } catch (e) {
+        box.innerHTML = '<div class="msg err">Ошибка соединения с сервером.</div>';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       const stHumanMap = {
         pending_add: 'Подключается',
         pending: 'Ожидает подключения',
@@ -1465,6 +1466,7 @@
     }
 
     function getAdminPass() { return document.getElementById('adm-pass').value || localStorage.getItem('adm_pass') || ''; }
+    function adminHeaders() { return {'X-Admin-Password': getAdminPass()}; }
 
         
     async function admGrantVehicle(vid, days) {
@@ -1810,6 +1812,7 @@
       setTimeout(() => m.textContent = '', 2000);
       await loadAdmin();
       await loadFreeSpots();
+    }
 
     function syncSbpFieldsVisibility() {
       const sel = document.getElementById('pay-provider');
@@ -1817,10 +1820,6 @@
       if (!sel || !wrap) return;
       const v = (sel.value || '').toLowerCase();
       wrap.style.display = (v === '' || v === 'none' || v === 'sbp' || v === 'manual') ? 'grid' : 'none';
-    }
-    document.getElementById('pay-provider')?.addEventListener('change', syncSbpFieldsVisibility);
-    setTimeout(syncSbpFieldsVisibility, 300);
-
     }
 
     async function createPromo() {
@@ -1941,14 +1940,24 @@
     }
 
     
+    function syncModalScrollLock() {
+      const anyOpen = ['help-modal', 'contract-modal', 'privacy-modal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
     function openHelpModal() {
       const ph = document.getElementById('chk-phone').value || document.getElementById('reg-phone').value || '';
       if (ph && !document.getElementById('help-phone').value) document.getElementById('help-phone').value = ph;
       document.getElementById('help-msg').textContent = '';
       document.getElementById('help-modal').classList.remove('hidden');
+      syncModalScrollLock();
     }
     function closeHelpModal() {
       document.getElementById('help-modal').classList.add('hidden');
+      syncModalScrollLock();
     }
     async function sendSupport(btn) {
       const text = document.getElementById('help-text').value.trim();
@@ -2018,6 +2027,7 @@
         wh.classList.remove('hidden');
         document.getElementById('pay-webhook-url').textContent = window.location.origin + '/api/payments/webhook/' + prov;
       }
+      syncSbpFieldsVisibility();
     }
 
     async function unlockPayments() {
@@ -2104,7 +2114,13 @@
         closeBentoPop();
       }
     });
-    window.addEventListener('scroll', closeBentoPop, {passive: true, capture: true});
+    window.addEventListener('scroll', (e) => {
+      if (!activeBentoPop) return;
+      if (e.target === activeBentoPop || (activeBentoPop.contains && activeBentoPop.contains(e.target))) return;
+      if (e.target === document || e.target === window || (activeBentoTrig && e.target.contains && e.target.contains(activeBentoTrig))) {
+        closeBentoPop();
+      }
+    }, {passive: true, capture: true});
     window.addEventListener('resize', closeBentoPop);
 
     function positionPopover(pop, trig) {
@@ -2300,7 +2316,7 @@
       if (openBtn) openBtn.classList.remove('hidden');
     }
 
-    async function xsvcSubmitOrder() {
+    async function xsvcSubmitOrder(btn) {
       const msg = document.getElementById('xsvc-status-msg');
       const payBox = document.getElementById('xsvc-pay-box');
       msg.textContent = '';
@@ -2312,12 +2328,23 @@
       if (!svcId) { msg.textContent = 'Выберите услугу.'; msg.className = 'msg err'; return; }
       if (!phone) { msg.textContent = 'Укажите номер телефона.'; msg.className = 'msg err'; return; }
 
-      const res = await fetch('/api/extra-services/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service_id: svcId, phone, spot, comment })
-      });
-      const data = await res.json().catch(() => ({}));
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Оформление...'; }
+      let res, data;
+      try {
+        res = await fetch('/api/extra-services/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service_id: svcId, phone, spot, comment })
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (e) {
+        msg.textContent = 'Ошибка соединения с сервером.';
+        msg.className = 'msg err';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       if (!res.ok) {
         msg.textContent = data.detail || 'Ошибка оформления заказа';
         msg.className = 'msg err';
@@ -2458,7 +2485,7 @@
           ? `<span class="pill st-error">Долг: ${x.debt_days} дн. (${x.debt_amount} ₽)</span>`
           : `<span class="pill st-pending">Ждёт проверки</span>`;
         const stayBtn = x.status === 'check'
-          ? `<button class="adm-btn" style="background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.35);color:#fbbf24;" onclick="admOverstayAction(${x.vehicle_id}, 'stay')">Машина стоит</button>`
+          ? `<button class="adm-btn adm-btn-warn" onclick="admOverstayAction(${x.vehicle_id}, 'stay')">Машина стоит</button>`
           : '';
         return `<tr>
           <td><b>+${x.phone}</b><br><span class="adm-meta">${x.plate}</span></td>
@@ -2497,7 +2524,7 @@
       tbody.innerHTML = items.map(o => `<tr>
         <td>${o.id}</td>
         <td><span style="color:var(--muted)">${o.created_at}</span></td>
-        <td><b>+${o.phone}</b><br><span style="color:#7dd3fc;font-size:12px;">Место: ${o.spot}</span></td>
+        <td><b>+${o.phone}</b><br><span style="color:var(--adm-spot-tx);font-size:12px;">Место: ${o.spot}</span></td>
         <td>${o.service_name}${o.comment ? `<br><span style="color:var(--muted);font-size:11px;">${o.comment}</span>` : ''}</td>
         <td><b>${o.amount} ₽</b></td>
         <td><span class="pill st-${o.status}">${stLabels[o.status] || o.status}</span></td>
@@ -2588,6 +2615,7 @@
       const modal = document.getElementById('contract-modal');
       const bodyEl = document.getElementById('contract-text');
       modal.classList.remove('hidden');
+      syncModalScrollLock();
       if (bodyEl) bodyEl.scrollTop = 0;
       stopContractTimer();
       contractTimerSec = 10;
@@ -2613,6 +2641,7 @@
     function closeContractModal() {
       stopContractTimer();
       document.getElementById('contract-modal').classList.add('hidden');
+      syncModalScrollLock();
     }
 
     function handleAgreementCheckboxClick(ev) {
@@ -2643,12 +2672,22 @@
       const bodyEl = document.getElementById('privacy-text');
       if (bodyEl) bodyEl.scrollTop = 0;
       if (modal) modal.classList.remove('hidden');
+      syncModalScrollLock();
     }
 
     function closePrivacyModal() {
       const modal = document.getElementById('privacy-modal');
       if (modal) modal.classList.add('hidden');
+      syncModalScrollLock();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeBentoPop();
+      closeHelpModal();
+      closeContractModal();
+      closePrivacyModal();
+    });
 
     function toggleExtraDocSettings() {
       const box = document.getElementById('extra-doc-settings');
@@ -2673,7 +2712,7 @@
     loadTariffs();
     loadFreeSpots();
     xsvcLoadPublic();
-      document.addEventListener('DOMContentLoaded', loadFreeSpots);
+    syncSbpFieldsVisibility();
   </script>
   <div id="contract-modal" class="modal-bg hidden" onclick="if(event.target===this) closeContractModal()">
     <div class="modal-card wide">
