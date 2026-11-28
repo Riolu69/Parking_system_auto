@@ -673,10 +673,10 @@
       color: var(--text, #0f172a);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .desc-lead {
-      font-size: clamp(16px, 2vw, 19px);
+      font-size: clamp(16px, 2vw, 18px);
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.3;
@@ -686,74 +686,79 @@
       font-size: 14px;
       line-height: 1.55;
       color: var(--muted);
-      max-width: 78ch;
+      max-width: 82ch;
+      margin-top: -4px;
     }
     .desc-subhead {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .desc-features {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 920px) {
+      .desc-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .desc-features { grid-template-columns: 1fr; padding: 12px 14px; }
     }
     .desc-feat {
       display: flex;
       align-items: flex-start;
-      gap: 11px;
-      padding: 13px 14px;
-      border-radius: 16px;
-      background: var(--card-elev);
-      border: 1px solid var(--border);
-      transition: border-color 0.2s var(--ease), transform 0.25s var(--ease);
-    }
-    .desc-feat:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
+      gap: 10px;
+      min-width: 0;
     }
     .desc-feat-ico {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--ok-soft);
       color: var(--ok);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: 2px;
     }
-    .desc-feat-ico svg { width: 13px; height: 13px; }
+    .desc-feat-ico svg { width: 12px; height: 12px; }
     .desc-feat-content { min-width: 0; font-size: 13.5px; line-height: 1.45; }
     .desc-feat-title { display: block; font-weight: 600; color: var(--text); }
-    .desc-feat-text { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+    .desc-feat-text { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
 
     .desc-info-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
       gap: 10px;
-      margin-top: 2px;
+    }
+    @media (max-width: 720px) {
+      .desc-info-grid { grid-template-columns: 1fr; }
     }
     .desc-info {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      padding: 13px 15px;
-      border-radius: 16px;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
       background: var(--card-elev);
       border: 1px solid var(--border);
     }
     .desc-info-ico {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--accent-soft);
       display: grid;
       place-items: center;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
       line-height: 1;
     }
@@ -762,30 +767,29 @@
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--accent);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
     .desc-info-val {
-      font-size: 13.5px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.48;
       color: var(--text);
     }
     .desc-callout {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 14px;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 12px;
       background: var(--warn-soft);
       border: 1px solid var(--adm-warn-bd);
       color: var(--adm-warn-tx);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       line-height: 1.45;
-      margin-top: 2px;
     }
-    .desc-callout-ico { font-size: 16px; line-height: 1; flex-shrink: 0; }
+    .desc-callout-ico { font-size: 15px; line-height: 1; flex-shrink: 0; }
     @media (max-width: 640px) {
       .hero-pro { padding: 20px; border-radius: 18px; }
       .spots-widget { width: 100%; justify-content: space-between; }
@@ -1358,12 +1362,14 @@
       let infoBuf = [];
       let hasLead = false;
 
+      const capFirst = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
       const flushFeat = () => {
         if (!featBuf.length) return;
         const items = featBuf.map(text => {
           const split = text.match(/^(.+?)(?:\s+[—–]\s+)(.+)$/);
           if (split) {
-            return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(split[1])}</span><span class="desc-feat-text">${escapeHtml(split[2])}</span></div></div>`;
+            return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(split[1])}</span><span class="desc-feat-text">${escapeHtml(capFirst(split[2]))}</span></div></div>`;
           }
           return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(text)}</span></div></div>`;
         }).join('');
@@ -1376,7 +1382,7 @@
         const items = infoBuf.map(({ icon, text }) => {
           const m = text.match(/^([^:]{2,32}):\s*(.+)$/);
           if (m) {
-            return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(m[2])}</div></div></div>`;
+            return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(capFirst(m[2]))}</div></div></div>`;
           }
           return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-val">${escapeHtml(text)}</div></div></div>`;
         }).join('');
