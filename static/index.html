@@ -671,8 +671,121 @@
       font-size: 14px;
       line-height: 1.55;
       color: var(--text, #0f172a);
-      white-space: pre-line;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .desc-lead {
+      font-size: clamp(16px, 2vw, 19px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .desc-intro {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+    .desc-subhead {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .desc-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .desc-feat {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s var(--ease), transform 0.25s var(--ease);
+    }
+    .desc-feat:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .desc-feat-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .desc-feat-ico svg { width: 13px; height: 13px; }
+    .desc-feat-content { min-width: 0; font-size: 13.5px; line-height: 1.45; }
+    .desc-feat-title { display: block; font-weight: 600; color: var(--text); }
+    .desc-feat-text { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+
+    .desc-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .desc-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+    }
+    .desc-info-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .desc-info-content { min-width: 0; }
+    .desc-info-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .desc-info-val {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .desc-callout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--warn-soft);
+      border: 1px solid var(--adm-warn-bd);
+      color: var(--adm-warn-tx);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+    .desc-callout-ico { font-size: 16px; line-height: 1; flex-shrink: 0; }
     @media (max-width: 640px) {
       .hero-pro { padding: 20px; border-radius: 18px; }
       .spots-widget { width: 100%; justify-content: space-between; }
@@ -1224,6 +1337,88 @@
       }).filter(Boolean).join("\n\n");
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderParkingDescription(container, raw) {
+      const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+      const checkRe = /^(?:✅|☑️|✔︎?|✓|[•▪●]|[-–—*])\s+/u;
+      const warnRe = /^(⚠️?|❗|‼️|🚨|🔥)\s*(.+)$/u;
+      const infoRe = /^(📍|📌|💰|💳|💵|🕒|⏰|📞|📱|ℹ️|🚗|🏠|🛡︎?|🔒|🎁)\s*(.+)$/u;
+      const checkSvg = '<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      const blocks = [];
+      let featBuf = [];
+      let infoBuf = [];
+      let hasLead = false;
+
+      const flushFeat = () => {
+        if (!featBuf.length) return;
+        const items = featBuf.map(text => {
+          const split = text.match(/^(.+?)(?:\s+[—–]\s+)(.+)$/);
+          if (split) {
+            return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(split[1])}</span><span class="desc-feat-text">${escapeHtml(split[2])}</span></div></div>`;
+          }
+          return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(text)}</span></div></div>`;
+        }).join('');
+        blocks.push(`<div class="desc-features">${items}</div>`);
+        featBuf = [];
+      };
+
+      const flushInfo = () => {
+        if (!infoBuf.length) return;
+        const items = infoBuf.map(({ icon, text }) => {
+          const m = text.match(/^([^:]{2,32}):\s*(.+)$/);
+          if (m) {
+            return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(m[2])}</div></div></div>`;
+          }
+          return `<div class="desc-info"><div class="desc-info-ico">${escapeHtml(icon)}</div><div class="desc-info-content"><div class="desc-info-val">${escapeHtml(text)}</div></div></div>`;
+        }).join('');
+        blocks.push(`<div class="desc-info-grid">${items}</div>`);
+        infoBuf = [];
+      };
+
+      for (const line of lines) {
+        if (checkRe.test(line)) {
+          flushInfo();
+          featBuf.push(line.replace(checkRe, '').trim());
+          continue;
+        }
+        const wm = line.match(warnRe);
+        if (wm) {
+          flushFeat();
+          flushInfo();
+          blocks.push(`<div class="desc-callout"><span class="desc-callout-ico">${escapeHtml(wm[1])}</span><span>${escapeHtml(wm[2].trim())}</span></div>`);
+          continue;
+        }
+        const im = line.match(infoRe);
+        if (im) {
+          flushFeat();
+          infoBuf.push({ icon: im[1], text: im[2].trim() });
+          continue;
+        }
+        flushFeat();
+        flushInfo();
+        if (!hasLead) {
+          hasLead = true;
+          blocks.push(`<div class="desc-lead">${escapeHtml(line)}</div>`);
+        } else if (line.endsWith(':') && line.length <= 90) {
+          blocks.push(`<div class="desc-subhead">${escapeHtml(line.replace(/:$/, ''))}</div>`);
+        } else {
+          blocks.push(`<div class="desc-intro">${escapeHtml(line)}</div>`);
+        }
+      }
+      flushFeat();
+      flushInfo();
+      container.innerHTML = blocks.join('');
+    }
+
     async function loadFreeSpots() {
       const numEl = document.getElementById('free-spots-num');
       try {
@@ -1247,7 +1442,7 @@
         if (pEl && (d.privacy_text || '').trim()) pEl.textContent = formatLegalText(d.privacy_text);
         if (descCard && descText) {
           if (d.description_enabled && (d.description_text || '').trim()) {
-            descText.textContent = d.description_text;
+            renderParkingDescription(descText, d.description_text);
             descCard.classList.remove('hidden');
           } else {
             descCard.classList.add('hidden');
@@ -2765,4 +2960,3 @@
   </div>
 </body>
 </html>
-
