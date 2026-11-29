@@ -3103,8 +3103,8 @@
           const url = (c.stream_url || "").trim();
           const player = url
             ? (url.includes("rtsp.me/embed") || url.endsWith(".html") || url.startsWith("http")
-                ? `<iframe src="${escapeHtml(url)}" style="width:100%;height:240px;border:0;border-radius:10px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`
-                : `<video src="${escapeHtml(url)}" controls autoplay muted playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video>`)
+                ? `<iframe src="${escapeHtml(url)}" style="width:100%;aspect-ratio:16/9;height:auto;min-height:220px;max-height:420px;border:0;border-radius:12px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+                : `<video src="${escapeHtml(url)}" controls autoplay muted playsinline style="width:100%;aspect-ratio:16/9;height:auto;min-height:220px;max-height:420px;object-fit:contain;border-radius:12px;background:#000;"></video>`)
             : `<div class="muted" style="padding:18px;border-radius:10px;background:var(--card-elev);">Поток для камеры пока не указан</div>`;
           return `
             <div style="margin-bottom:14px;padding:12px;border-radius:12px;border:1px solid var(--border);">
