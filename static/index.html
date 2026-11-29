@@ -1038,6 +1038,8 @@
               <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
             </div>
             <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
+            <button type="button" class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="openCctvModal()">Видеонаблюдение</button>
+            <div id="cctv-status-box" class="status-box hidden" style="margin-top:12px;"></div>
             <div id="chk-result"></div>
           </div>
 
@@ -1397,6 +1399,16 @@
     </section>
   </main>
 
+
+  <div id="cctv-modal" class="modal-bg hidden" onclick="if(event.target===this) closeCctvModal()">
+    <div class="modal-card wide" style="max-width:760px;">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
+        <h2>Видеонаблюдение</h2>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeCctvModal()">×</button>
+      </div>
+      <div id="cctv-modal-body" class="contract-body" style="white-space:normal;"></div>
+    </div>
+  </div>
 
   <div id="help-modal" class="modal-bg hidden" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-card">
@@ -3054,6 +3066,56 @@
     function toggleExtraDocSettings() {
       const box = document.getElementById('extra-doc-settings');
       if (box) box.classList.toggle('hidden');
+    }
+
+    const DEFAULT_CCTV_STUBS = [
+      { id: "cam1", name: "Камера 1", location: "Въезд и шлагбаум", stream_url: "" },
+      { id: "cam2", name: "Камера 2", location: "Центральный проезд", stream_url: "" },
+      { id: "cam3", name: "Камера 3", location: "Дальний сектор", stream_url: "" },
+      { id: "cam4", name: "Камера 4", location: "Выезд / периметр", stream_url: "" }
+    ];
+
+    function closeCctvModal() {
+      const modal = document.getElementById("cctv-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function openCctvModal() {
+      const modal = document.getElementById("cctv-modal");
+      const body = document.getElementById("cctv-modal-body");
+      if (!modal || !body) return;
+      modal.classList.remove("hidden");
+      body.innerHTML = '<p class="muted">Проверяем доступ и загружаем камеры...</p>';
+
+      const phoneInp = document.getElementById("chk-phone");
+      const phone = (phoneInp?.value || "").trim();
+      const query = phone ? `?phone=${encodeURIComponent(phone)}` : "";
+
+      try {
+        const res = await fetch(`/api/cameras${query}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          body.innerHTML = `<p class="err">${escapeHtml(data.detail || "Видеонаблюдение доступно только при активном оплаченном доступе.")}</p>`;
+          return;
+        }
+        const cams = Array.isArray(data.cameras) && data.cameras.length ? data.cameras : DEFAULT_CCTV_STUBS;
+        body.innerHTML = cams.map(c => {
+          const url = (c.stream_url || "").trim();
+          const player = url
+            ? (url.includes("rtsp.me/embed") || url.endsWith(".html") || url.startsWith("http")
+                ? `<iframe src="${escapeHtml(url)}" style="width:100%;height:240px;border:0;border-radius:10px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+                : `<video src="${escapeHtml(url)}" controls autoplay muted playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video>`)
+            : `<div class="muted" style="padding:18px;border-radius:10px;background:var(--card-elev);">Поток для камеры пока не указан</div>`;
+          return `
+            <div style="margin-bottom:14px;padding:12px;border-radius:12px;border:1px solid var(--border);">
+              <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(c.name)} — ${escapeHtml(c.location)}</div>
+              ${player}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        body.innerHTML = `<p class="err">Ошибка загрузки камер: ${escapeHtml(e.message || e)}</p>`;
+      }
     }
 
     function initRoute() {
