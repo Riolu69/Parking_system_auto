@@ -1,4 +1,6 @@
-
+<p align="center">
+  <img src="static/lesnaya_logo.svg" alt="Логотип" width="140" />
+</p>
 
 # Parking System Auto
 
