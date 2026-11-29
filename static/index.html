@@ -930,18 +930,23 @@
       body::before, body::after { display: none !important; }
     }
     /* === END FOREST ATMOSPHERE BG === */
-      @media (max-width: 600px) {
+          @media (max-width: 600px) {
       #cctv-modal .modal-card {
-        max-height: 85dvh;
-        overflow-y: auto;
-        padding: 16px;
+        max-height: 82dvh !important;
+        overflow-y: auto !important;
+        padding: 16px !important;
+      }
+      #cctv-modal-body {
+        max-height: 65dvh !important;
+        overflow-y: auto !important;
+        padding-right: 4px !important;
       }
       #cctv-modal-body iframe,
       #cctv-modal-body video {
         aspect-ratio: 16 / 9 !important;
         height: auto !important;
         min-height: 0 !important;
-        max-height: 220px !important;
+        max-height: 190px !important;
         width: 100% !important;
       }
     }
@@ -3118,8 +3123,8 @@
           const url = (c.stream_url || "").trim();
           const player = url
             ? (url.includes("rtsp.me/embed") || url.endsWith(".html") || url.startsWith("http")
-                ? `<iframe src="${escapeHtml(url)}" style="width:100%;aspect-ratio:16/9;height:auto;min-height:220px;max-height:420px;border:0;border-radius:12px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`
-                : `<video src="${escapeHtml(url)}" controls autoplay muted playsinline style="width:100%;aspect-ratio:16/9;height:auto;min-height:220px;max-height:420px;object-fit:contain;border-radius:12px;background:#000;"></video>`)
+                ? `<iframe src="${escapeHtml(url)}" style="width:100%;aspect-ratio:16/9;height:auto;max-height:210px;border:0;border-radius:12px;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+                : `<video src="${escapeHtml(url)}" controls autoplay muted playsinline style="width:100%;aspect-ratio:16/9;height:auto;max-height:210px;object-fit:contain;border-radius:12px;background:#000;"></video>`)
             : `<div class="muted" style="padding:18px;border-radius:10px;background:var(--card-elev);">Поток для камеры пока не указан</div>`;
           return `
             <div style="margin-bottom:14px;padding:12px;border-radius:12px;border:1px solid var(--border);">
