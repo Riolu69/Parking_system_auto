@@ -1,3 +1,4 @@
+import html
 from app.payments import create_payment_for_order
 import secrets
 import segno
@@ -8,6 +9,7 @@ import logging
 import time
 from datetime import datetime
 from contextlib import asynccontextmanager
+from fastapi.responses import HTMLResponse
 from fastapi import FastAPI, Depends, HTTPException, Header
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -245,9 +247,162 @@ async def index():
     return FileResponse("static/index.html")
 
 
-@app.get("/offer")
+def _extract_default_contract_text() -> str:
+    try:
+        raw = Path("static/index.html").read_text(encoding="utf-8")
+        m = re.search(r"Настоящий документ является публичной офертой.*?(?=</textarea>|`;|'\s*\+)", raw, flags=re.S)
+        if m:
+            txt = m.group(0).replace("\\n", "\n").strip()
+            return html.unescape(txt)
+    except Exception:
+        pass
+    return (
+        "Настоящий документ является публичной офертой и определяет порядок предоставления "
+        "доступа на парковку и размещения транспортного средства (ТС) Пользователя на условиях выбранного тарифа."
+    )
+
+
+@app.get("/api/contract")
+async def api_contract():
+    async with async_session() as session:
+        cfg = await get_app_settings(session)
+    custom = (cfg.get("contract_text") or "").strip()
+    text = custom if custom else _extract_default_contract_text()
+    return {
+        "title": "Договор аренды (публичная оферта)",
+        "text": text,
+        "recipient": cfg.get("sbp_recipient") or "Парковка",
+        "phone": cfg.get("sbp_phone") or "",
+        "bank": cfg.get("sbp_bank") or "",
+    }
+
+
+@app.get("/offer", response_class=HTMLResponse)
 async def offer_page():
-    return FileResponse("static/index.html")
+    async with async_session() as session:
+        cfg = await get_app_settings(session)
+    custom = (cfg.get("contract_text") or "").strip()
+    body_text = custom if custom else _extract_default_contract_text()
+    escaped_body = html.escape(body_text).replace("\n", "<br>")
+    title = html.escape("Договор аренды (публичная оферта)")
+    recipient = html.escape(str(cfg.get("sbp_recipient") or "Парковка"))
+    phone = html.escape(str(cfg.get("sbp_phone") or ""))
+    bank = html.escape(str(cfg.get("sbp_bank") or ""))
+
+    page = f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <link rel="icon" type="image/png" href="/static/lesnaya_logo.png" />
+  <style>
+    :root {{
+      color-scheme: dark light;
+      --bg: #0c140f;
+      --card: #152119;
+      --text: #eef3ef;
+      --muted: #a6b5aa;
+      --accent: #38b764;
+      --border: rgba(255,255,255,0.12);
+    }}
+    @media (prefers-color-scheme: light) {{
+      :root {{
+        --bg: #eef2ef;
+        --card: #ffffff;
+        --text: #142018;
+        --muted: #55655a;
+        --accent: #1f7a3e;
+        --border: rgba(20,32,24,0.14);
+      }}
+    }}
+    body {{
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }}
+    .wrap {{
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }}
+    .top {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }}
+    .top img {{
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: contain;
+    }}
+    h1 {{
+      font-size: 20px;
+      margin: 0;
+    }}
+    .meta {{
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }}
+    .content {{
+      font-size: 14.5px;
+      white-space: normal;
+    }}
+    .actions {{
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }}
+    a.btn {{
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }}
+    a.btn.secondary {{
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <img src="/static/lesnaya_logo.png" alt="Логотип" />
+      <div>
+        <h1>{title}</h1>
+        <div class="meta">Исполнитель: {recipient}{f" · {bank}" if bank else ""}{f" · {phone}" if phone else ""}</div>
+      </div>
+    </div>
+    <div class="content">{escaped_body}</div>
+    <div class="actions">
+      <a class="btn" href="/">На главную</a>
+      <a class="btn secondary" href="javascript:window.print()">Печать / PDF</a>
+    </div>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=page)
 
 
 @app.get("/admin")

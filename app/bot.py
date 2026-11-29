@@ -372,6 +372,11 @@ async def on_car_pay_pick(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
 
 
+def _get_offer_url() -> str:
+    base = (getattr(settings, "WEBAPP_URL", "") or "https://parking.vonline.net.ru").rstrip("/")
+    return f"{base}/offer"
+
+
 @dp.callback_query(F.data.startswith("tariff:"))
 async def on_tariff_click(callback: CallbackQuery, state: FSMContext):
     tariff_id = int(callback.data.split(":")[1])
@@ -395,17 +400,52 @@ async def on_tariff_click(callback: CallbackQuery, state: FSMContext):
             await callback.answer(str(e), show_alert=True)
             return
         tariff = await session.get(Tariff, tariff_id)
-        cfg = await get_app_settings(session)
 
+    offer_url = _get_offer_url()
     promo_line = f"\nПромокод: {order.promo_code} (-{order.discount_percent}%)" if order.promo_code else ""
     desc_line = f"\nОписание: {tariff.description}" if getattr(tariff, "description", "") else ""
-    kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="Я оплатил", callback_data=f"user_paid:{order.id}")
-    ]])
+
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📄 Открыть договор оферты", url=offer_url)],
+        [InlineKeyboardButton(text="✅ Согласен с договором → К оплате", callback_data=f"accept_offer:{order.id}")],
+    ])
     await callback.message.answer(
         f"Заявка #{order.id}\n"
         f"Тариф: {tariff.name}{desc_line}{promo_line}\n"
         f"К оплате: {order.amount} ₽\n\n"
+        f"Перед оплатой ознакомьтесь с договором оферты:\n{offer_url}\n\n"
+        f"Нажимая кнопку ниже, вы подтверждаете согласие с условиями договора.",
+        reply_markup=kb,
+    )
+    await callback.answer()
+
+
+@dp.callback_query(F.data.startswith("accept_offer:"))
+async def on_accept_offer(callback: CallbackQuery):
+    order_id = int(callback.data.split(":")[1])
+
+    async with async_session() as session:
+        order = await session.get(Order, order_id)
+        if not order:
+            await callback.answer("Заявка не найдена", show_alert=True)
+            return
+        tariff = await session.get(Tariff, order.tariff_id)
+        cfg = await get_app_settings(session)
+
+    offer_url = _get_offer_url()
+    promo_line = f"\nПромокод: {order.promo_code} (-{order.discount_percent}%)" if order.promo_code else ""
+    desc_line = f"\nОписание: {tariff.description}" if (tariff and getattr(tariff, "description", "")) else ""
+    tariff_name = tariff.name if tariff else "—"
+
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📄 Договор оферты", url=offer_url)],
+        [InlineKeyboardButton(text="Я оплатил", callback_data=f"user_paid:{order.id}")],
+    ])
+    await callback.message.edit_text(
+        f"Заявка #{order.id}\n"
+        f"Тариф: {tariff_name}{desc_line}{promo_line}\n"
+        f"К оплате: {order.amount} ₽\n"
+        f"Договор оферты: принят ✅\n\n"
         f"Перевод по СБП:\n"
         f"Номер: {cfg['sbp_phone']}\n"
         f"Банк: {cfg['sbp_bank']}\n"
@@ -413,7 +453,7 @@ async def on_tariff_click(callback: CallbackQuery, state: FSMContext):
         f"После перевода нажмите кнопку «Я оплатил» ниже.",
         reply_markup=kb,
     )
-    await callback.answer()
+    await callback.answer("Договор принят")
 
 
 @dp.callback_query(F.data.startswith("user_paid:"))

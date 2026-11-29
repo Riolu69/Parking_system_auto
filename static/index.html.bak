@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Парковка" />
+  <meta name="apple-mobile-web-app-title" content="Лесная Парковка" />
+  <meta name="theme-color" content="#1b4d2a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='15' fill='%23ffffff' stroke='%231b4d2a' stroke-width='5'/%3E%3Cpath d='M16 44V16h12c6.5 0 10.5 3.6 10.5 9.2 0 5.7-4 9.3-10.5 9.3h-5.2V44H16zm6.8-15.2h4.7c2.6 0 4.2-1.3 4.2-3.6 0-2.2-1.6-3.5-4.2-3.5h-4.7v7.1z' fill='%2315241b'/%3E%3Cpath d='M44 26l-6.5 11h3.2l-4.7 8h16l-4.7-8h3.2L44 26z' fill='%231b4d2a'/%3E%3Cpath d='M33 35l-4.5 7.5h2.2l-3.2 5.5h11l-3.2-5.5h2.2L33 35z' fill='%231b4d2a'/%3E%3Cpath d='M18 53c9-5.5 21-7.5 34-4.5v5.5c-11-2-23-.5-34 4V53z' fill='%231b4d2a'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="/lesnaya_logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <title>Парковка — Доступ к парковке</title>
+  <title>Лесная Парковка — Доступ к парковке</title>
   <style>
     :root {
       color-scheme: light;
       --bg: #e6e6ea; --surface: rgba(255, 255, 255, 0.74); --card: #ffffff; --card-elev: #f2f2f5;
       --text: #1d1d1f; --muted: #6e6e73; --border: rgba(0, 0, 0, 0.06); --border-strong: rgba(0, 0, 0, 0.14);
-      --accent: #0a84ff; --accent-hover: #0071e3; --accent-soft: rgba(10, 132, 255, 0.12);
+      --accent: #1f6b3b; --accent-hover: #17522d; --accent-soft: rgba(31, 107, 59, 0.12);
       --ok: #248a3d; --ok-bright: #34c759; --ok-soft: rgba(48, 209, 88, 0.14);
       --warn: #b25000; --warn-soft: rgba(255, 159, 10, 0.15);
       --danger: #d70015; --danger-soft: rgba(255, 69, 58, 0.12);
@@ -23,6 +26,11 @@
       --seg-bg: rgba(118, 118, 128, 0.14); --seg-active: #ffffff;
       --toggle-off: rgba(120, 120, 128, 0.24);
       --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%236e6e73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      --adm-ok-bg: rgba(36, 138, 61, 0.12); --adm-ok-bd: rgba(36, 138, 61, 0.30); --adm-ok-tx: #1b6e2f; --adm-ok-bg-h: rgba(36, 138, 61, 0.20);
+      --adm-spot-bg: rgba(10, 132, 255, 0.10); --adm-spot-bd: rgba(10, 132, 255, 0.28); --adm-spot-tx: #0066cc; --adm-spot-bg-h: rgba(10, 132, 255, 0.18);
+      --adm-del-bg: rgba(215, 0, 21, 0.10); --adm-del-bd: rgba(215, 0, 21, 0.26); --adm-del-tx: #c40014; --adm-del-bg-h: rgba(215, 0, 21, 0.18);
+      --adm-warn-bg: rgba(178, 80, 0, 0.12); --adm-warn-bd: rgba(178, 80, 0, 0.30); --adm-warn-tx: #9a4500; --adm-warn-bg-h: rgba(178, 80, 0, 0.20);
+      --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-h: rgba(0, 0, 0, 0.30);
       --ease: cubic-bezier(.16, 1, .3, 1);
     }
     @media (prefers-color-scheme: dark) {
@@ -30,7 +38,7 @@
         color-scheme: dark;
         --bg: #000000; --surface: rgba(28, 28, 30, 0.74); --card: #1c1c1e; --card-elev: #2c2c2e;
         --text: #f5f5f7; --muted: #a1a1a6; --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.18);
-        --accent: #0a84ff; --accent-hover: #409cff; --accent-soft: rgba(10, 132, 255, 0.2);
+        --accent: #34b868; --accent-hover: #46cc7a; --accent-soft: rgba(52, 184, 104, 0.18);
         --ok: #30d158; --ok-bright: #30d158; --ok-soft: rgba(48, 209, 88, 0.16);
         --warn: #ff9f0a; --warn-soft: rgba(255, 159, 10, 0.16);
         --danger: #ff453a; --danger-soft: rgba(255, 69, 58, 0.16);
@@ -38,6 +46,11 @@
         --shadow-h: 0 18px 40px rgba(0, 0, 0, 0.65);
         --seg-bg: rgba(118, 118, 128, 0.26); --seg-active: #3a3a3c;
         --toggle-off: rgba(120, 120, 128, 0.36);
+        --adm-ok-bg: rgba(34, 197, 94, 0.16); --adm-ok-bd: rgba(34, 197, 94, 0.35); --adm-ok-tx: #4ade80; --adm-ok-bg-h: rgba(34, 197, 94, 0.26);
+        --adm-spot-bg: rgba(56, 189, 248, 0.12); --adm-spot-bd: rgba(56, 189, 248, 0.32); --adm-spot-tx: #7dd3fc; --adm-spot-bg-h: rgba(56, 189, 248, 0.22);
+        --adm-del-bg: rgba(239, 68, 68, 0.12); --adm-del-bd: rgba(239, 68, 68, 0.30); --adm-del-tx: #f87171; --adm-del-bg-h: rgba(239, 68, 68, 0.24);
+        --adm-warn-bg: rgba(245, 158, 11, 0.16); --adm-warn-bd: rgba(245, 158, 11, 0.35); --adm-warn-tx: #fbbf24; --adm-warn-bg-h: rgba(245, 158, 11, 0.26);
+        --scroll-thumb: rgba(255, 255, 255, 0.18); --scroll-thumb-h: rgba(255, 255, 255, 0.30);
         --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       }
     }
@@ -53,26 +66,32 @@
     .prog {
       position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
       transform-origin: 0 50%; transform: scaleX(0);
-      background: linear-gradient(90deg, #0a84ff, #38bdf8, #0071e3);
+      background: linear-gradient(90deg, #1b4d2a, #34b868, #1f6b3b);
     }
+
+    body.modal-open { overflow: hidden; }
 
     /* Шапка */
     .topbar {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky; top: 0; z-index: 30; width: 100%;
       backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
       background: var(--surface); border-bottom: 1px solid var(--border);
-    max-width: 1160px; margin: 0 auto; }
+    }
     .topbar-inner {
-      max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+      max-width: 1200px; margin: 0 auto; padding: 12px clamp(12px, 2.5vw, 24px);
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.03em; }
-    .brand-dot {
-      width: 28px; height: 28px; border-radius: 9px;
-      background: linear-gradient(145deg, #0a84ff, #0071e3); color: #fff;
-      display: grid; place-items: center; font-size: 14px; font-weight: 800;
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35);
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(27, 77, 42, 0.24);
     }
+    .brand-logo svg { width: 100%; height: 100%; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
     .segmented { display: inline-flex; background: var(--seg-bg); padding: 4px; border-radius: 99px; gap: 2px; }
     .seg-btn {
       border: none; background: transparent; color: var(--muted); padding: 6px 16px;
@@ -81,22 +100,8 @@
     .seg-btn:hover:not(.active) { color: var(--text); }
     .seg-btn.active { background: var(--seg-active); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
 
-    /* Контейнер и Hero */
+    /* Контейнер */
     .wrap { max-width: 1200px; margin: 0 auto; padding: 20px clamp(12px, 2.5vw, 24px) 48px; }
-    .hero {
-      background: linear-gradient(155deg, var(--card), var(--card-elev));
-      border-radius: 26px; padding: 26px 24px; margin-bottom: 14px;
-      box-shadow: var(--shadow); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-    }
-    .hero h1 { font-size: clamp(24px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.06; }
-    .hero p { color: var(--muted); font-size: 15px; margin-top: 6px; max-width: 46ch; }
-    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .h-badge {
-      padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
-      background: var(--card-elev); color: var(--text); border: 1px solid var(--border);
-    }
-    .h-badge.acc { background: linear-gradient(135deg, #0a84ff, #0071e3); color: #fff; border: none; }
 
     .grid-2 { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -109,10 +114,10 @@
       transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
     }
     .stat-tile:hover { transform: translate3d(0, -4px, 0) scale(1.015); box-shadow: var(--shadow-h); }
-    .stat-tile:first-child { background: linear-gradient(155deg, #0a84ff, #5e5ce6); color: #fff; border: none; }
+    .stat-tile:first-child { background: linear-gradient(155deg, #1b4d2a, #2b7a48); color: #fff; border: none; }
     .stat-tile:first-child .stat-label { color: rgba(255, 255, 255, 0.78); }
     .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .stat-val { font-size: clamp(17px, 1.7vw, 22px); font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
     /* Карточки */
     .card {
@@ -232,6 +237,7 @@
       transition: transform 0.35s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.35s var(--ease);
     }
     .tariff-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06); }
+    .tariff-card:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .tariff-card.selected {
       border-color: var(--accent); background: var(--accent-soft);
       box-shadow: inset 0 0 0 1.5px var(--accent), 0 8px 20px rgba(10, 132, 255, 0.14);
@@ -248,20 +254,24 @@
       cursor: pointer; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.2s, color 0.2s; gap: 6px;
     }
     .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; pointer-events: none; transform: none; }
     .btn-primary {
-      width: 100%; background: linear-gradient(135deg, #0a84ff, #0071e3); color: #fff; margin-top: 8px;
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28);
+      width: 100%; background: linear-gradient(135deg, #257a44, #18542e); color: #fff; margin-top: 8px;
+      box-shadow: 0 6px 18px rgba(27, 77, 42, 0.30);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(10, 132, 255, 0.42); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(27, 77, 42, 0.44); }
     .btn-secondary { background: var(--seg-bg); color: var(--text); padding: 9px 16px; }
     .btn-secondary:hover { background: var(--border-strong); }
-    .btn-sm { padding: 6px 13px; font-size: 12px; color: #fff; }
+    .btn-sm { padding: 6px 13px; font-size: 12px; }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-ok:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-acc { background: var(--card-elev); color: var(--text); border: 1px solid var(--border); }
     .btn-acc:hover { background: var(--accent); color: #fff; border-color: transparent; }
     .btn-del { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 15px; }
     .btn-del:hover { background: var(--danger); color: #fff; }
+    .btn-danger { background: rgba(255, 59, 48, 0.12); color: var(--danger); border: 1px solid rgba(255, 59, 48, 0.25); }
+    .btn-danger:hover { background: var(--danger); color: #fff; border-color: transparent; }
 
     .msg { margin-top: 8px; font-size: 13px; font-weight: 500; }
     .msg.ok { color: var(--ok); }
@@ -287,11 +297,58 @@
       -webkit-backdrop-filter: blur(12px); z-index: 50; display: flex; align-items: center; justify-content: center;
       padding: 16px; animation: fadeIn 0.2s var(--ease);
     }
+    .agree-box {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin: 10px 0 6px; font-size: 12px; color: var(--muted); line-height: 1.4;
+    }
+    .agree-box input[type="checkbox"] {
+      width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; cursor: pointer;
+      padding: 0 !important; background: transparent !important; border: none !important;
+      box-shadow: none !important; appearance: auto; -webkit-appearance: checkbox;
+      accent-color: var(--accent);
+    }
+    .agree-link {
+      color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer;
+      background: none; border: none; padding: 0; font: inherit;
+    }
+    .modal-card.wide { max-width: 640px; max-height: 85vh; display: flex; flex-direction: column; }
+    .contract-body {
+      overflow-y: auto; overflow-x: hidden; padding-right: 8px;
+      font-size: 13.5px; line-height: 1.6; color: var(--text);
+      white-space: pre-line; overflow-wrap: anywhere; word-break: normal;
+      hyphens: auto; text-align: left;
+    }
     .modal-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 26px;
       padding: 22px; width: 100%; max-width: 440px; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.32);
       animation: modalPop 0.35s var(--ease);
     }
+    .modal-close {
+      width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card-elev); color: var(--muted); font-size: 18px; line-height: 1;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0; margin-left: auto;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+    .modal-close:hover { background: var(--border-strong); color: var(--text); border-color: transparent; }
+    .modal-close:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .side-col { display: flex; flex-direction: column; min-width: 0; }
+    .no-spots-alert {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: var(--danger-soft); border: 1px solid var(--adm-del-bd);
+      color: var(--danger); font-size: 13px; line-height: 1.45;
+    }
+    .no-spots-alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+    .no-spots-alert button {
+      background: none; border: none; padding: 0; color: inherit;
+      font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .adm-car-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 6px; padding: 5px 8px; border-radius: 10px;
+      background: var(--card-elev); border: 1px solid var(--border);
+    }
+    .adm-car-row:last-child { margin-bottom: 0; }
 
     /* Таблицы и скроллбары */
     .table-wrap { overflow-x: auto; padding-bottom: 4px; }
@@ -328,6 +385,7 @@
     /* Статус-бейджи */
     .pill { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .st-active, .st-paid, .st-sent { background: var(--ok-soft); color: var(--ok); }
+    .st-cancelled { background: rgba(255, 59, 48, 0.12); color: var(--danger); }
     .st-pending, .st-pending_add, .st-pending_del { background: var(--warn-soft); color: var(--warn); }
     .st-paid_by_user { background: var(--accent-soft); color: var(--accent); }
     .st-error, .st-rejected { background: var(--danger-soft); color: var(--danger); }
@@ -414,7 +472,7 @@
   
   
   
-    /* Эффектный статичный сине-голубой фон */
+    /* Статичный хвойно-зелёный фон в стиле «Лесной Парковки» */
     body::before {
       content: "";
       position: fixed;
@@ -422,11 +480,11 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 12% 0%, rgba(10, 132, 255, 0.30), transparent 46%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.24), transparent 44%),
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 113, 227, 0.18), transparent 65%),
-        repeating-linear-gradient(135deg, rgba(10, 132, 255, 0.04) 0px, rgba(10, 132, 255, 0.04) 1px, transparent 1px, transparent 18px),
-        radial-gradient(rgba(10, 132, 255, 0.16) 1.2px, transparent 1.2px);
+        radial-gradient(circle at 12% 0%, rgba(27, 77, 42, 0.26), transparent 48%),
+        radial-gradient(circle at 88% 12%, rgba(52, 184, 104, 0.20), transparent 46%),
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(31, 107, 59, 0.16), transparent 65%),
+        repeating-linear-gradient(135deg, rgba(27, 77, 42, 0.045) 0px, rgba(27, 77, 42, 0.045) 1px, transparent 1px, transparent 18px),
+        radial-gradient(rgba(27, 77, 42, 0.14) 1.2px, transparent 1.2px);
       background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
       mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
@@ -434,105 +492,38 @@
     @media (prefers-color-scheme: dark) {
       body::before {
         background:
-          radial-gradient(circle at 14% 0%, rgba(10, 132, 255, 0.38), transparent 48%),
-          radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.26), transparent 45%),
-          radial-gradient(ellipse 85% 55% at 50% -8%, rgba(2, 132, 199, 0.22), transparent 65%),
-          repeating-linear-gradient(135deg, rgba(56, 189, 248, 0.045) 0px, rgba(56, 189, 248, 0.045) 1px, transparent 1px, transparent 18px),
-          radial-gradient(rgba(125, 211, 252, 0.12) 1.2px, transparent 1.2px);
+          radial-gradient(circle at 14% 0%, rgba(34, 128, 68, 0.42), transparent 50%),
+          radial-gradient(circle at 88% 14%, rgba(20, 83, 45, 0.36), transparent 48%),
+          radial-gradient(ellipse 85% 55% at 50% -8%, rgba(52, 184, 104, 0.18), transparent 65%),
+          repeating-linear-gradient(135deg, rgba(52, 184, 104, 0.045) 0px, rgba(52, 184, 104, 0.045) 1px, transparent 1px, transparent 18px),
+          radial-gradient(rgba(134, 239, 172, 0.11) 1.2px, transparent 1.2px);
         background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
       }
     }
-    header, .topbar, .navbar, .header {
-      box-sizing: border-box;
-    }
-    .topbar-inner, .header-inner, .nav-inner {
-      max-width: var(--container-w, 1200px);
-      margin-left: auto;
-      margin-right: auto;
-    }
-    /* Убираем  из поля промокода */
-    input[placeholder*=""], input[value*=""] {
-      /* подстраховка на уровне атрибутов ниже */
-    }
 
 
-    /* Шапка на всю ширину, контент выровнен точно по краю карточек */
-    header, .topbar {
-      width: 100% !important;
-      max-width: none !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      box-sizing: border-box;
-    }
-    header > *, .topbar > *, .topbar-inner, .header-inner {
-      max-width: var(--container-w, var(--max-w, 1160px));
-      margin-left: auto !important;
-      margin-right: auto !important;
-      box-sizing: border-box;
-    }
 
-
-    /* xsvc-scroll-5-rows: не более 5 строк в заявках на оплату и очереди SMS со скроллом */
-    .xsvc-capped-scroll {
-      max-height: 290px;
+    /* === ADMIN TABLES & SCROLL === */
+    .xsvc-table-scroll {
+      max-height: 330px;
       overflow-y: auto;
-      padding-right: 4px;
+      overflow-x: auto;
       scrollbar-width: thin;
-    }
-
-    /* Убираем лишний общий скролл у карточек и обёрток */
-    .bento, .bento-grid, .grid, .cards, .card, .panel, .wrap, .container, main, section {
-      overflow-y: visible !important;
-      max-height: none !important;
-    }
-    .xsvc-capped-scroll, .xsvc-capped-scroll * {
-      max-height: revert !important;
-    }
-    .xsvc-capped-scroll {
-      max-height: 290px !important;
-      overflow-y: auto !important;
-    }
-
-  
-    /* Внутренний скролл только для таблиц заявок на оплату и клиентов/ячеек */
-    .xsvc-table-scroll {
-      max-height: 320px !important;
-      overflow-y: auto !important;
-      overflow-x: auto !important;
-    }
-    .xsvc-table-scroll table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .xsvc-table-scroll thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: var(--card, #1c1c1e);
-    }
-
-  
-    /* === ADMIN TABLES REDESIGN === */
-    .xsvc-table-scroll {
-      max-height: 330px !important;
-      overflow-y: auto !important;
-      overflow-x: auto !important;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,.18) transparent;
+      scrollbar-color: var(--scroll-thumb) transparent;
     }
     .xsvc-table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .xsvc-table-scroll::-webkit-scrollbar-track { background: transparent; }
-    .xsvc-table-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 99px; }
-    .xsvc-table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3); }
+    .xsvc-table-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+    .xsvc-table-scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); }
 
     .xsvc-table-scroll thead th {
       position: sticky;
       top: 0;
       z-index: 3;
-      background: #16171a !important;
-      padding-top: 10px !important;
-      padding-bottom: 10px !important;
-      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: var(--card);
+      padding-top: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
     .adm-actions {
       display: inline-flex;
@@ -542,39 +533,46 @@
     }
     .adm-btn {
       height: 28px;
-      padding: 0 10px;
-      border-radius: 8px;
+      padding: 0 11px;
+      border-radius: 99px;
       font-size: 12px;
       font-weight: 600;
-      border: 1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.06);
-      color: #e5e7eb;
+      border: 1px solid var(--border-strong);
+      background: var(--card-elev);
+      color: var(--text);
       cursor: pointer;
       transition: background .15s, border-color .15s;
       white-space: nowrap;
     }
-    .adm-btn:hover { background: rgba(255,255,255,.12); }
+    .adm-btn:hover { background: var(--border-strong); }
     .adm-btn-ok {
-      background: rgba(34,197,94,.16);
-      border-color: rgba(34,197,94,.35);
-      color: #4ade80;
+      background: var(--adm-ok-bg);
+      border-color: var(--adm-ok-bd);
+      color: var(--adm-ok-tx);
     }
-    .adm-btn-ok:hover { background: rgba(34,197,94,.26); }
+    .adm-btn-ok:hover { background: var(--adm-ok-bg-h); }
     .adm-btn-spot {
-      background: rgba(56,189,248,.12);
-      border-color: rgba(56,189,248,.32);
-      color: #7dd3fc;
+      background: var(--adm-spot-bg);
+      border-color: var(--adm-spot-bd);
+      color: var(--adm-spot-tx);
     }
-    .adm-btn-spot:hover { background: rgba(56,189,248,.22); }
+    .adm-btn-spot:hover { background: var(--adm-spot-bg-h); }
+    .adm-btn-warn {
+      background: var(--adm-warn-bg);
+      border-color: var(--adm-warn-bd);
+      color: var(--adm-warn-tx);
+    }
+    .adm-btn-warn:hover { background: var(--adm-warn-bg-h); }
     .adm-btn-del {
-      margin-left: 6px;
+      margin-left: 4px;
       width: 28px;
       padding: 0;
-      background: rgba(239,68,68,.12);
-      border-color: rgba(239,68,68,.3);
-      color: #f87171;
+      border-radius: 50%;
+      background: var(--adm-del-bg);
+      border-color: var(--adm-del-bd);
+      color: var(--adm-del-tx);
     }
-    .adm-btn-del:hover { background: rgba(239,68,68,.24); }
+    .adm-btn-del:hover { background: var(--adm-del-bg-h); }
     .adm-spot-tag {
       display: inline-block;
       margin-left: 6px;
@@ -582,51 +580,335 @@
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
-      background: rgba(56,189,248,.12);
-      color: #7dd3fc;
-      border: 1px solid rgba(56,189,248,.25);
+      background: var(--adm-spot-bg);
+      color: var(--adm-spot-tx);
+      border: 1px solid var(--adm-spot-bd);
     }
     .adm-meta {
-      color: var(--muted, #9ca3af);
+      color: var(--muted);
       font-size: 12px;
       margin-top: 3px;
     }
+  
+    /* === Hero Redesign === */
+    .hero-pro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero-pro-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-pro-copy {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .hero-pro-copy h1 {
+      margin: 0;
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text, #0f172a);
+    }
+    .hero-pro-copy p {
+      margin: 10px 0 0;
+      max-width: 52ch;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted, #64748b);
+    }
+    .spots-widget {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(31, 107, 59, 0.28);
+      min-width: 200px;
+      flex-shrink: 0;
+    }
+    .spots-widget-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .spots-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted, #64748b);
+      text-transform: uppercase;
+    }
+    .spots-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+      flex-shrink: 0;
+    }
+    .spots-dot.low {
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    }
+    .spots-dot.empty {
+      background: #ef4444;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+    }
+    .spots-sub {
+      font-size: 12px;
+      color: var(--muted, #64748b);
+    }
+    .spots-num {
+      margin-left: auto;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .hero-pro-desc {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      display: block;
+    }
+    .hero-pro-desc.hidden {
+      display: none !important;
+    }
+    .hero-pro-desc-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .hero-pro-desc-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text, #0f172a);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .desc-lead {
+      font-size: clamp(16px, 2vw, 18px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .desc-intro {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 82ch;
+      margin-top: -4px;
+    }
+    .desc-subhead {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .desc-features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 920px) {
+      .desc-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .desc-features { grid-template-columns: 1fr; padding: 12px 14px; }
+    }
+    .desc-feat {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .desc-feat-ico {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .desc-feat-ico svg { width: 12px; height: 12px; }
+    .desc-feat-content { min-width: 0; font-size: 13.5px; line-height: 1.45; }
+    .desc-feat-title { display: block; font-weight: 600; color: var(--text); }
+    .desc-feat-text { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
 
+    .desc-info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .desc-info-grid { grid-template-columns: 1fr; }
+    }
+    .desc-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+    }
+    .desc-info-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .desc-info-ico svg { width: 16px; height: 16px; }
+    .desc-info-content { min-width: 0; }
+    .desc-info-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .desc-info-val {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .desc-callout {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      border: 1px solid var(--adm-warn-bd);
+      color: var(--adm-warn-tx);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .desc-callout-ico { display: grid; place-items: center; flex-shrink: 0; }
+    .desc-callout-ico svg { width: 16px; height: 16px; }
+    @media (max-width: 640px) {
+      .hero-pro, .card { padding: 18px; border-radius: 20px; }
+      .spots-widget { width: 100%; justify-content: space-between; }
+      .hero-pro-desc { flex-direction: column; gap: 8px; }
+    }
+
+
+    /* Фиксация ширины без растягивания контейнера на ПК */
+    html, body { overflow-x: hidden; }
+    .wrap { max-width: 1200px !important; width: 100%; }
+    .grid-2, .card { min-width: 0; }
+    #xsvc-order-panel, #xsvc-order-panel .field { max-width: 100%; min-width: 0; }
+    #xsvc-order-panel .b-trigger.full {
+      width: 100%; max-width: 100%;
+      white-space: normal; text-align: left; line-height: 1.35;
+    }
+    #xsvc-order-panel .b-trigger.full span {
+      min-width: 0; overflow-wrap: anywhere; word-break: break-word;
+    }
+    @media (max-width: 820px) {
+      input, textarea, select { font-size: 16px !important; }
+      .b-popover { max-width: calc(100vw - 24px) !important; }
+      .b-opt { white-space: normal; }
+    }
   </style>
 </head>
 <body>
   <div class="prog" id="prog"></div>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-dot">P</div>
-        <span>Парковка</span>
-      </div>
-      <div class="segmented">
-        <button class="seg-btn active" onclick="switchTab('client', this)">Водитель</button>
-        <button class="seg-btn" onclick="switchTab('admin', this)">Админка</button>
-      </div>
+      <a href="/" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="58" height="58" rx="15" fill="#ffffff" stroke="#1b4d2a" stroke-width="5"/>
+            <path d="M16 44V16h12c6.5 0 10.5 3.6 10.5 9.2 0 5.7-4 9.3-10.5 9.3h-5.2V44H16zm6.8-15.2h4.7c2.6 0 4.2-1.3 4.2-3.6 0-2.2-1.6-3.5-4.2-3.5h-4.7v7.1z" fill="#15241b"/>
+            <path d="M44 26l-6.5 11h3.2l-4.7 8h16l-4.7-8h3.2L44 26z" fill="#1b4d2a"/>
+            <path d="M33 35l-4.5 7.5h2.2l-3.2 5.5h11l-3.2-5.5h2.2L33 35z" fill="#1b4d2a"/>
+            <path d="M18 53c9-5.5 21-7.5 34-4.5v5.5c-11-2-23-.5-34 4V53z" fill="#1b4d2a"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Лесная Парковка</span>
+          <span class="brand-sub">Платная парковка</span>
+        </div>
+      </a>
+      <a href="/" id="admin-back-link" class="btn btn-sm btn-secondary hidden">На сайт</a>
     </div>
   </header>
 
   <main class="wrap">
     <!-- Клиент -->
     <section id="tab-client">
-      <div class="hero">
-        <h1>Доступ к парковке</h1>
-        <p>Зарегистрируйте автомобиль и выберите тариф — номер телефона добавится в базу автоматически.</p>
-      </div>
+            <section class="hero-pro">
+        <div class="hero-pro-top">
+          <div class="hero-pro-copy">
+            <h1>Доступ к парковке</h1>
+            <p>Зарегистрируйте автомобиль и выберите тариф — номер телефона добавится в базу автоматически.</p>
+          </div>
+          <div class="spots-widget" id="free-spots-badge">
+            <span class="spots-live"><span class="spots-dot" id="free-spots-dot"></span>Свободных мест</span>
+            <div class="spots-num" id="free-spots-num">—</div>
+          </div>
+        </div>
+        <div id="parking-desc-card" class="hero-pro-desc hidden">
+          <div id="parking-desc-text" class="hero-pro-desc-body"></div>
+        </div>
+      </section>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-head"><h2>Оформление пропуска</h2></div>
+          <div id="no-spots-alert" class="no-spots-alert hidden">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2L17.6 16.4H2.4L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8V11.6M10 14.2H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <div><b>Свободных мест сейчас нет.</b> Новые заявки могут ждать освобождения места — вы можете <button type="button" onclick="openHelpModal()">написать администратору</button> для уточнения.</div>
+          </div>
           <div class="fields-row">
             <div class="field">
-              <label>Телефон (для звонка на шлагбаум)</label>
+              <label for="reg-phone">Телефон (для звонка на шлагбаум)</label>
               <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
             </div>
             <div class="field">
-              <label>Госномер автомобиля</label>
+              <label for="reg-plate">Госномер автомобиля</label>
               <input id="reg-plate" type="text" autocapitalize="characters" placeholder="А123ВС777" oninput="updatePlatePreview(this.value)" />
               <div id="plate-preview" class="plate-preview hidden">
                 <div class="plate-main" id="pl-main">А 123 ВС</div>
@@ -635,11 +917,11 @@
             </div>
           </div>
           <div class="field">
-            <label>Марка и модель (необязательно)</label>
+            <label for="reg-model">Марка и модель (необязательно)</label>
             <input id="reg-model" type="text" placeholder="Например, Geely Atlas Pro" />
           </div>
           <div class="field">
-            <label>Промокод (если есть)</label>
+            <label for="reg-promo">Промокод (если есть)</label>
             <div class="promo-row">
               <input id="reg-promo" type="text" autocapitalize="characters" placeholder="" />
               <button class="btn btn-secondary" type="button" onclick="applyPromo()">Применить</button>
@@ -650,283 +932,68 @@
             <label>Тариф</label>
             <div id="tariff-list" class="tariff-grid"></div>
           </div>
-          <button class="btn btn-primary" onclick="registerAndPay()">Перейти к оплате</button>
+          <label class="agree-box" style="cursor:pointer;">
+            <input id="reg-agree" type="checkbox" onclick="handleAgreementCheckboxClick(event)" />
+            <span>
+              Я принимаю условия
+              <button type="button" class="agree-link" onclick="event.preventDefault(); openContractModal()">договора аренды / публичной оферты</button>
+            </span>
+          </label>
+          <label class="agree-box" style="margin-top:6px; cursor:pointer;">
+            <input id="reg-pd-agree" type="checkbox" />
+            <span>
+              Я даю согласие на обработку персональных данных в соответствии с 152-ФЗ и принимаю условия
+              <button type="button" class="agree-link" onclick="event.preventDefault(); openPrivacyModal()">политики конфиденциальности</button>.
+            </span>
+          </label>
+          <button type="button" class="btn btn-primary" onclick="registerAndPay(this)">Перейти к оплате</button>
           <div id="reg-msg" class="msg"></div>
           <div id="pay-box" class="pay-sheet hidden"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h2>Проверить мой статус</h2></div>
-          <div class="field">
-            <label>Номер телефона</label>
-            <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
+        <div class="side-col">
+          <div class="card">
+            <div class="card-head"><h2>Проверить мой статус</h2></div>
+            <div class="field">
+              <label for="chk-phone">Номер телефона</label>
+              <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
+            <div id="chk-result"></div>
           </div>
-          <button class="btn btn-primary" onclick="checkStatus()">Показать статус</button>
-          <div id="chk-result"></div>
-          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-            <button class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Помощь / Написать администратору</button>
-          
-      <div id="xsvc-order-panel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,128,140,.22);">
-        <div style="font-weight:600;margin-bottom:8px;">Заказ дополнительной услуги</div>
-        <div style="display:grid;gap:10px;">
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Услуга и стоимость</label>
-            <select id="xsvc-select" onchange="xsvcRenderPrice()" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;"></select>
-            <div id="xsvc-price-hint" style="margin-top:4px;font-size:12px;font-weight:600;"></div>
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Место</label>
-            <input id="xsvc-spot" type="text" placeholder="Например, место 14" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Номер телефона</label>
-            <input id="xsvc-phone" type="tel" placeholder="+7 (999) 123-45-67" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Комментарий</label>
-            <input id="xsvc-comment" type="text" placeholder="Комментарий к заказу" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <button type="button" onclick="xsvcSubmitOrder()" class="btn primary" style="width:100%;">Оплатить</button>
-          <div id="xsvc-status-msg" style="font-size:12px;"></div>
-          <div id="xsvc-pay-box" style="display:none;padding:12px;border-radius:14px;background:rgba(10,132,255,.12);border:1px solid rgba(10,132,255,.35);"></div>
-        </div>
-      </div>
 
-      <div id="xsvc-admin-box" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid rgba(128,128,140,.25);">
-        <div style="font-weight:600;margin-bottom:8px;">Редактирование доп. услуг</div>
-        <div style="display:grid;gap:8px;margin-bottom:10px;">
-          <input type="hidden" id="xsvc-edit-id">
-          <input id="xsvc-adm-name" type="text" placeholder="Название услуги" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          <div style="display:flex;gap:8px;">
-            <input id="xsvc-adm-price" type="number" min="0" placeholder="Цена, ₽" style="width:110px;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;">
-            <input id="xsvc-adm-desc" type="text" placeholder="Описание" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;">
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <label style="display:flex;align-items:center;gap:6px;font-size:12px;"><input id="xsvc-adm-active" type="checkbox" checked> Активна</label>
-            <div style="display:flex;gap:6px;">
-              <button type="button" onclick="xsvcSaveAdmin()" style="padding:7px 12px;border-radius:10px;border:0;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;">Сохранить</button>
-              <button type="button" onclick="xsvcResetAdminForm()" style="padding:7px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:transparent;color:inherit;cursor:pointer;">Сброс</button>
+          <div class="card">
+            <div class="card-head"><h2>Дополнительные услуги</h2></div>
+            <button type="button" id="xsvc-open-btn" onclick="xsvcOpenForm()" class="btn btn-secondary" style="width:100%;">Заказать доп услугу</button>
+            <div id="xsvc-order-panel" class="hidden">
+              <div class="field">
+                <label for="xsvc-select">Услуга и стоимость</label>
+                <select id="xsvc-select" onchange="xsvcRenderPrice()"></select>
+                <div id="xsvc-price-hint" style="margin-top:4px;font-size:12px;font-weight:600;color:var(--accent);"></div>
+              </div>
+              <div class="field">
+                <label for="xsvc-spot">Место</label>
+                <input id="xsvc-spot" type="text" placeholder="Например, 14" />
+              </div>
+              <div class="field">
+                <label for="xsvc-phone">Номер телефона</label>
+                <input id="xsvc-phone" type="tel" inputmode="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
+              </div>
+              <div class="field">
+                <label for="xsvc-comment">Комментарий</label>
+                <input id="xsvc-comment" type="text" placeholder="Комментарий к заказу (необязательно)" />
+              </div>
+              <button type="button" onclick="xsvcSubmitOrder(this)" class="btn btn-primary">Оплатить</button>
+              <button type="button" id="xsvc-bottom-close-btn" onclick="xsvcCloseForm()" class="btn btn-secondary" style="width:100%;margin-top:8px;">Скрыть</button>
+              <div id="xsvc-status-msg" class="msg"></div>
+              <div id="xsvc-pay-box" class="pay-sheet hidden"></div>
             </div>
           </div>
-        </div>
-        <div id="xsvc-adm-list" style="display:grid;gap:6px;"></div>
-      </div>
 
-  <script>
-  (function() {
-    let xsvcCatalog = [];
-
-        
-        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else {
-        panel.style.display = "none";
-        if (btn) btn.textContent = "Заказать доп услугу";
-      }
-    };
-
-    async function xsvcLoadPublic() {
-      const res = await fetch("/api/extra-services");
-      if (!res.ok) return;
-      xsvcCatalog = await res.json();
-      const sel = document.getElementById("xsvc-select");
-      if (!sel) return;
-      sel.innerHTML = xsvcCatalog.map(s => `<option value="${s.id}">${s.name} — ${s.price} ₽</option>`).join("");
-      xsvcRenderPrice();
-    }
-
-    window.xsvcRenderPrice = function() {
-      const sel = document.getElementById("xsvc-select");
-      const hint = document.getElementById("xsvc-price-hint");
-      if (!sel || !hint) return;
-      const item = xsvcCatalog.find(x => x.id === Number(sel.value));
-      hint.textContent = item ? `К оплате: ${item.price} ₽` : "";
-    };
-
-    window.xsvcSubmitOrder = async function() {
-      const msg = document.getElementById("xsvc-status-msg");
-      const payBox = document.getElementById("xsvc-pay-box");
-      msg.textContent = "";
-      const payload = {
-        service_id: Number(document.getElementById("xsvc-select").value),
-        spot: document.getElementById("xsvc-spot").value.trim(),
-        phone: document.getElementById("xsvc-phone").value.trim(),
-        comment: document.getElementById("xsvc-comment").value.trim(),
-      };
-      const res = await fetch("/api/extra-services/order", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        msg.textContent = data.detail || "Ошибка оформления";
-        return;
-      }
-      const p = data.payment || {};
-      payBox.style.display = "block";
-      payBox.innerHTML = `
-        <div style="font-weight:600;margin-bottom:4px;">Заказ #${data.order_id} · ${data.service_name} — ${data.amount} ₽</div>
-        <div style="font-size:12px;line-height:1.45;">
-          Место: <b>${data.spot}</b><br>
-          Телефон: <b>${data.phone}</b><br>
-          ${data.comment ? `Комментарий: <b>${data.comment}</b><br>` : ""}
-          СБП: <b>${p.sbp_phone || ""}</b> (${p.sbp_bank || ""}, ${p.sbp_recipient || ""})
-        </div>
-        <button type="button" onclick="xsvcConfirmPaid(${data.order_id})" style="margin-top:8px;padding:8px 14px;border-radius:10px;border:0;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;width:100%;">Подтвердить оплату</button>
-      `;
-    };
-
-    window.xsvcConfirmPaid = async function(orderId) {
-      const res = await fetch(`/api/extra-services/orders/${orderId}/paid`, { method: "POST" });
-      const payBox = document.getElementById("xsvc-pay-box");
-      if (res.ok) {
-        payBox.innerHTML = `<div style="font-weight:600;font-size:12px;">Оплата по заказу #${orderId} подтверждена! Уведомление отправлено администратору.</div>`;
-      } else {
-        payBox.innerHTML = `<div style="font-size:12px;">Не удалось отправить уведомление об оплате.</div>`;
-      }
-    };
-
-    function getAdminPass() {
-      for (const k of Object.keys(localStorage)) {
-        if (k.toLowerCase().includes("admin") && localStorage.getItem(k)) return localStorage.getItem(k);
-      }
-      for (const k of Object.keys(sessionStorage)) {
-        if (k.toLowerCase().includes("admin") && sessionStorage.getItem(k)) return sessionStorage.getItem(k);
-      }
-      return "";
-    }
-
-    window.xsvcLoadAdmin = async function() {
-      const pass = getAdminPass();
-      const box = document.getElementById("xsvc-admin-box");
-      if (!box) return;
-      if (!pass) { box.style.display = "none"; return; }
-      const res = await fetch("/api/admin/extra-services", { headers: { "X-Admin-Password": pass } });
-      if (!res.ok) { box.style.display = "none"; return; }
-      box.style.display = "block";
-      const rows = await res.json();
-      const list = document.getElementById("xsvc-adm-list");
-      list.innerHTML = rows.map(r => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;">
-          <div><b>${r.name}</b> — ${r.price} ₽ <span style="opacity:.65;">(${r.is_active ? "акт." : "скр."})</span></div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" onclick="xsvcEditItem(${r.id})" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(128,128,140,.35);background:transparent;color:inherit;cursor:pointer;">Изм.</button>
-            <button type="button" onclick="xsvcDeleteItem(${r.id})" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,69,58,.45);background:transparent;color:#ff453a;cursor:pointer;">Уд.</button>
-          </div>
-        </div>
-      `).join("");
-      window._xsvcAdminRows = rows;
-    };
-
-    window.xsvcEditItem = function(id) {
-      const r = (window._xsvcAdminRows || []).find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("xsvc-edit-id").value = r.id;
-      document.getElementById("xsvc-adm-name").value = r.name;
-      document.getElementById("xsvc-adm-price").value = r.price;
-      document.getElementById("xsvc-adm-desc").value = r.description || "";
-      document.getElementById("xsvc-adm-active").checked = !!r.is_active;
-    };
-
-    window.xsvcResetAdminForm = function() {
-      document.getElementById("xsvc-edit-id").value = "";
-      document.getElementById("xsvc-adm-name").value = "";
-      document.getElementById("xsvc-adm-price").value = "";
-      document.getElementById("xsvc-adm-desc").value = "";
-      document.getElementById("xsvc-adm-active").checked = true;
-    };
-
-    window.xsvcSaveAdmin = async function() {
-      const pass = getAdminPass();
-      if (!pass) return;
-      const id = document.getElementById("xsvc-edit-id").value;
-      const payload = {
-        name: document.getElementById("xsvc-adm-name").value.trim(),
-        price: Number(document.getElementById("xsvc-adm-price").value || 0),
-        description: document.getElementById("xsvc-adm-desc").value.trim(),
-        is_active: document.getElementById("xsvc-adm-active").checked,
-      };
-      const url = id ? `/api/admin/extra-services/${id}` : "/api/admin/extra-services";
-      const method = id ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", "X-Admin-Password": pass },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        xsvcResetAdminForm();
-        await xsvcLoadAdmin();
-        await xsvcLoadPublic();
-      }
-    };
-
-    window.xsvcDeleteItem = async function(id) {
-      const pass = getAdminPass();
-      if (!pass) return;
-      const res = await fetch(`/api/admin/extra-services/${id}`, {
-        method: "DELETE",
-        headers: { "X-Admin-Password": pass },
-      });
-      if (res.ok) {
-        await xsvcLoadAdmin();
-        await xsvcLoadPublic();
-      }
-    };
-
-    xsvcLoadPublic();
-    setInterval(xsvcLoadAdmin, 2500);
-  })();
-  </script>
-
-      <button type="button" id="xsvc-open-btn" onclick="xsvcOpenForm()" class="btn btn-secondary" style="width:100%;margin-top:8px;">Заказать доп услугу</button><button type="button" id="xsvc-bottom-close-btn" onclick="xsvcCloseForm()" class="btn btn-secondary" style="width:100%;margin-top:8px;display:none;">Скрыть</button>
-
-      <div id="xsvc-order-panel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,128,140,.22);">
-        <div style="font-weight:600;margin-bottom:8px;">Заказ дополнительной услуги</div>
-        <div style="display:grid;gap:10px;">
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Услуга и стоимость</label>
-            <select id="xsvc-select" onchange="xsvcRenderPrice()" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;"></select>
-            <div id="xsvc-price-hint" style="margin-top:4px;font-size:12px;font-weight:600;"></div>
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Место</label>
-            <input id="xsvc-spot" type="text" placeholder="Например, место 14" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Номер телефона</label>
-            <input id="xsvc-phone" type="tel" placeholder="+7 (999) 123-45-67" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;opacity:.8;margin-bottom:4px;">Комментарий</label>
-            <input id="xsvc-comment" type="text" placeholder="Комментарий к заказу" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          </div>
-          <button type="button" onclick="xsvcSubmitOrder()" class="btn primary" style="width:100%;">Оплатить</button>
-          <div id="xsvc-status-msg" style="font-size:12px;"></div>
-          <div id="xsvc-pay-box" style="display:none;padding:12px;border-radius:14px;background:rgba(10,132,255,.12);border:1px solid rgba(10,132,255,.35);"></div>
-        </div>
-      </div>
-
-      <div id="xsvc-admin-box" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid rgba(128,128,140,.25);">
-        <div style="font-weight:600;margin-bottom:8px;">Редактирование доп. услуг</div>
-        <div style="display:grid;gap:8px;margin-bottom:10px;">
-          <input type="hidden" id="xsvc-edit-id">
-          <input id="xsvc-adm-name" type="text" placeholder="Название услуги" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;box-sizing:border-box;">
-          <div style="display:flex;gap:8px;">
-            <input id="xsvc-adm-price" type="number" min="0" placeholder="Цена, ₽" style="width:110px;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;">
-            <input id="xsvc-adm-desc" type="text" placeholder="Описание" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;">
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <label style="display:flex;align-items:center;gap:6px;font-size:12px;"><input id="xsvc-adm-active" type="checkbox" checked> Активна</label>
-            <div style="display:flex;gap:6px;">
-              <button type="button" onclick="xsvcSaveAdmin()" style="padding:7px 12px;border-radius:10px;border:0;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;">Сохранить</button>
-              <button type="button" onclick="xsvcResetAdminForm()" style="padding:7px 10px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:transparent;color:inherit;cursor:pointer;">Сброс</button>
-            </div>
-          </div>
-        </div>
-        <div id="xsvc-adm-list" style="display:grid;gap:6px;"></div>
-      </div>
-
-  
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;"><h2>Помощь и поддержка</h2></div>
+            <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Есть вопрос по оплате, шлагбауму или парковочному месту?</p>
+            <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Написать администратору</button>
           </div>
         </div>
       </div>
@@ -937,7 +1004,7 @@
       <div class="card no-print" id="admin-login" style="max-width: 400px; margin: 30px auto;">
         <div class="card-head"><h2>Вход для администратора</h2></div>
         <div class="field">
-          <label>Пароль</label>
+          <label for="adm-pass">Пароль</label>
           <input id="adm-pass" type="password" placeholder="••••••••" />
         </div>
         <button class="btn btn-primary" onclick="loadAdmin()">Войти</button>
@@ -963,7 +1030,7 @@
           </div>
           <div class="stat-tile">
             <div class="stat-label">За 7 / 30 дней</div>
-            <div class="stat-val" style="font-size:15px;" id="stat-rev-period">—</div>
+            <div class="stat-val" id="stat-rev-period">—</div>
           </div>
           <div class="stat-tile">
             <div class="stat-label">Модем RX100-R4</div>
@@ -986,7 +1053,7 @@
 
         <div class="card no-print">
           <div class="card-head"><h2>Заявки на оплату</h2></div>
-          <div class="table-wrap">
+          <div class="table-wrap xsvc-table-scroll">
             <table>
               <thead><tr><th>#</th><th>Время</th><th>Телефон / Авто</th><th>Тариф</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
               <tbody id="orders-body"></tbody>
@@ -995,16 +1062,73 @@
         </div>
 
         <div class="card no-print">
-          <div class="card-head"><h2>Настройки (СБП, шлагбаум, бот)</h2></div>
-          <div class="bar-row">
-            <input id="set-sbp-phone" type="tel" inputmode="tel" placeholder="Телефон СБП" style="width:165px;" />
-            <input id="set-sbp-bank" placeholder="Банк" style="width:165px;" />
-            <input id="set-sbp-rec" placeholder="Получатель" style="width:150px;" />
-            <input id="set-gate-phone" type="tel" inputmode="tel" placeholder="Номер шлагбаума" style="width:165px;" />
-            <input id="set-bot-user" placeholder="Юзернейм бота (без @)" style="width:170px;" />
-            <button class="btn btn-sm btn-acc" onclick="saveSettings()">Сохранить</button>
+          <div class="card-head"><h2>Очередь проверки выезда / Просрочки</h2></div>
+          <div class="table-wrap xsvc-table-scroll">
+            <table>
+              <thead><tr><th>Телефон / Авто</th><th>Место</th><th>Истёк срок</th><th>Статус / Долг</th><th>Действия</th></tr></thead>
+              <tbody id="overstay-body"></tbody>
+            </table>
           </div>
-          <div id="pay-set-msg" class="msg ok"></div>
+        </div>
+
+        <div class="card no-print">
+          <div class="card-head"><h2>Заказанные доп. услуги</h2></div>
+          <div class="table-wrap xsvc-table-scroll">
+            <table>
+              <thead><tr><th>#</th><th>Время</th><th>Телефон / Место</th><th>Услуга</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+              <tbody id="service-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card no-print">
+                    <div class="card-head"><h2>Настройки парковки и бота</h2></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px;">
+            <div>
+              <label for="set-max-spots" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Всего мест на парковке</label>
+              <input id="set-max-spots" type="number" inputmode="numeric" min="0" placeholder="200" style="width:100%;" />
+            </div>
+            <div>
+              <label for="set-gate-phone" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Номер шлагбаума</label>
+              <input id="set-gate-phone" type="tel" inputmode="tel" placeholder="+79990000000" style="width:100%;" />
+            </div>
+            <div>
+              <label for="set-bot-user" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Юзернейм бота (без @)</label>
+              <input id="set-bot-user" placeholder="my_parking_bot" style="width:100%;" />
+            </div>
+          </div>
+
+          <div id="extra-doc-settings" class="hidden" style="margin-bottom:14px;padding:16px;border-radius:18px;background:var(--card-elev);border:1px solid var(--border);">
+            <div style="margin-bottom:14px;">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <input id="set-desc-enabled" type="checkbox" style="width:auto;" />
+                Показывать блок «Описание» на главной
+              </label>
+              <textarea id="set-desc-text" rows="4" placeholder="Преимущества нашей парковки" style="width:100%;resize:vertical;"></textarea>
+            </div>
+            <div style="padding-top:14px;border-top:1px solid var(--border);margin-bottom:14px;">
+              <label for="set-contract-text" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Текст договора аренды / публичной оферты</label>
+              <textarea id="set-contract-text" rows="7" placeholder="Текст оферты..." style="width:100%;resize:vertical;"></textarea>
+            </div>
+            <div style="padding-top:14px;border-top:1px solid var(--border);">
+              <label for="set-privacy-text" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Текст политики конфиденциальности</label>
+              <textarea id="set-privacy-text" rows="7" placeholder="Текст политики конфиденциальности..." style="width:100%;resize:vertical;"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <label style="margin:0;font-size:12px;color:var(--muted);">Администраторы бота (Telegram ID)</label>
+              <button type="button" class="adm-btn adm-btn-spot" onclick="addBotAdminCell('', true)">+ Добавить администратора</button>
+            </div>
+            <div id="bot-admin-cells" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleExtraDocSettings(); this.blur();">Описание и оферта</button>
+            <button type="button" class="btn btn-sm btn-acc" onclick="saveSettings(); this.blur();">Сохранить настройки</button>
+            <div id="pay-set-msg" class="msg ok" style="margin:0;"></div>
+          </div>
         </div>
 
         <div class="card no-print">
@@ -1021,7 +1145,7 @@
             <button class="btn btn-sm btn-ok" onclick="createPromo()">Добавить</button>
           </div>
           <div class="field" style="margin-bottom:10px;">
-            <label>Тарифы для нового промокода (если не выбрано — действует на все):</label>
+            <label>Тарифы для нового промокода (если не выбрано - действует на все):</label>
             <div id="new-promo-tariffs" class="chk-wrap"></div>
           </div>
           <div id="adm-promo-msg" class="msg"></div>
@@ -1055,12 +1179,22 @@
             <h2>Клиенты и ячейки RTU5024</h2>
             <input id="user-search" placeholder="Поиск по телефону или номеру..." oninput="renderUsers()" style="width:240px; font-size:13px; padding:6px 10px;" />
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap xsvc-table-scroll">
             <table>
-              <thead><tr><th>ID</th><th>Телефон</th><th>Машины</th><th>Ячейка</th><th>Действия</th></tr></thead>
+              <thead><tr><th>ID</th><th>Телефон</th><th>Машины (оплата авто)</th><th>Ячейка</th><th>Доступ (ячейка RTU)</th></tr></thead>
               <tbody id="users-body"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card no-print" id="adm-xsvc-card">
+          <div class="card-head"><h2>Дополнительные услуги</h2></div>
+          <div class="bar-row">
+            <input id="adm-xsvc-name" placeholder="Название (напр. Мойка кузова)" style="flex:2;min-width:180px;" />
+            <input id="adm-xsvc-price" type="number" inputmode="numeric" placeholder="Цена ₽" style="width:110px;" />
+            <button class="adm-btn adm-btn-ok" style="height:36px;padding:0 16px;" onclick="admAddExtraService()">Добавить</button>
+          </div>
+          <div id="adm-xsvc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div class="card no-print">
@@ -1081,10 +1215,13 @@
         </div>
 
         <div class="card no-print">
-          <div class="card-head"><h2>Очередь SMS на RX100-R4</h2></div>
-          <div class="table-wrap">
+          <div class="card-head">
+            <h2>Очередь SMS на RX100-R4</h2>
+            <button class="btn btn-sm btn-danger" onclick="clearPendingSms()">Очистить ожидающие</button>
+          </div>
+          <div class="table-wrap xsvc-table-scroll">
             <table>
-              <thead><tr><th>ID</th><th>Время</th><th>Ячейка</th><th>Команда</th><th>Статус</th></tr></thead>
+              <thead><tr><th>ID</th><th>Время</th><th>Ячейка</th><th>Команда</th><th>Статус</th><th>Действие</th></tr></thead>
               <tbody id="queue-body"></tbody>
             </table>
           </div>
@@ -1095,7 +1232,7 @@
           <div class="card" id="pay-auth-box" style="max-width:420px; margin:20px auto;">
             <div class="card-head"><h2>Доступ к настройкам платежей</h2></div>
             <div class="field">
-              <label>Дополнительный пароль</label>
+              <label for="pay-pass">Дополнительный пароль</label>
               <input id="pay-pass" type="password" placeholder="••••••••" />
             </div>
             <button class="btn btn-primary" onclick="unlockPayments()">Открыть платежи</button>
@@ -1104,12 +1241,13 @@
 
           <div id="pay-panel" class="hidden">
             <div class="card">
-              <div class="card-head">
+
+<div class="card-head">
                 <h2>Приём платежей и автоподписки</h2>
                 <button id="btn-autorenew" class="btn btn-sm btn-secondary" onclick="toggleAutoRenew()">Автоподписки: Выключены</button>
               </div>
               <div class="field">
-                <label>Активный платёжный сервис</label>
+                <label for="pay-provider">Активный платёжный сервис</label>
                 <select id="pay-provider" onchange="renderProviderFields()">
                   <option value="manual">Ручной перевод по СБП (подтверждение админом)</option>
                   <option value="yookassa">ЮKassa (карты, СБП, автосписания)</option>
@@ -1118,9 +1256,23 @@
                   <option value="cloudpayments">CloudPayments</option>
                 </select>
               </div>
+          <div id="sbp-fields-wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0;">
+            <div>
+              <label for="set-sbp-phone" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Телефон СБП</label>
+              <input id="set-sbp-phone" type="tel" inputmode="tel" placeholder="+7 999 000-00-00" style="width:100%;" />
+            </div>
+            <div>
+              <label for="set-sbp-bank" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Банк</label>
+              <input id="set-sbp-bank" placeholder="Сбербанк / Т-Банк" style="width:100%;" />
+            </div>
+            <div>
+              <label for="set-sbp-rec" style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px;">Получатель</label>
+              <input id="set-sbp-rec" placeholder="Парковка" style="width:100%;" />
+            </div>
+          </div>
 
               <div id="prov-manual" class="prov-box" style="color:var(--muted); font-size:13px; margin:10px 0;">
-                Используются реквизиты СБП из вкладки «Основное → Настройки».
+                Клиенту будут показаны указанные выше реквизиты СБП; оплату подтверждает администратор.
               </div>
 
               <div id="prov-yookassa" class="prov-box hidden">
@@ -1157,7 +1309,7 @@
                 <code id="pay-webhook-url"></code>
               </div>
 
-              <button class="btn btn-primary" onclick="savePaymentSettings()">Сохранить настройки платежей</button>
+              <button class="btn btn-primary" onclick="saveSettings(); savePaymentSettings()">Сохранить настройки платежей</button>
               <div id="pay-save-msg" class="msg ok"></div>
             </div>
           </div>
@@ -1169,16 +1321,16 @@
 
   <div id="help-modal" class="modal-bg hidden" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-card">
-      <div class="card-head">
+      <div class="card-head" style="flex-wrap:nowrap;">
         <h2>Написать администратору</h2>
-        <button class="btn btn-sm btn-secondary" onclick="closeHelpModal()">×</button>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeHelpModal()">×</button>
       </div>
       <div class="field">
-        <label>Ваш телефон (если открыли не через Telegram)</label>
+        <label for="help-phone">Ваш телефон</label>
         <input id="help-phone" type="tel" inputmode="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
       </div>
       <div class="field">
-        <label>Сообщение</label>
+        <label for="help-text">Сообщение</label>
         <textarea id="help-text" rows="4" placeholder="Опишите ваш вопрос..."></textarea>
       </div>
       <button class="btn btn-primary" onclick="sendSupport(this)">Отправить</button>
@@ -1221,10 +1373,168 @@
       }
     }
 
+
+
+    function formatLegalText(raw) {
+      if (!raw) return "";
+      const norm = String(raw).replace(/\r\n?/g, "\n").trim();
+      return norm.split(/\n\s*\n/).map(para => {
+        const lines = para.split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return "";
+        const out = [];
+        for (const line of lines) {
+          const isListStart = /^(\d+\.\d*\.?|[•●▪\-–—*])\s+/.test(line);
+          if (!out.length || isListStart) {
+            out.push(line);
+          } else {
+            const prev = out[out.length - 1];
+            const prevEndsWithListPrefix = /^(\d+\.\d*\.?|[•●▪\-–—*])\s*$/.test(prev);
+            if (prevEndsWithListPrefix) {
+              out[out.length - 1] = prev + " " + line;
+            } else {
+              out[out.length - 1] = prev + " " + line;
+            }
+          }
+        }
+        return out.join("\n");
+      }).filter(Boolean).join("\n\n");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderParkingDescription(container, raw) {
+      const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+      const checkRe = /^(?:✅|☑️|✔︎?|✓|[•▪●]|[-–—*])\s+/u;
+      const warnRe = /^(⚠️?|❗|‼️|🚨|🔥)\s*(.+)$/u;
+      const infoRe = /^(📍|📌|💰|💳|💵|🕒|⏰|📞|📱|ℹ️|🚗|🏠|🛡︎?|🔒|🎁)\s*(.+)$/u;
+      const checkSvg = '<svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const warnSvg = '<svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2L17.6 16.4H2.4L10 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8V11.6M10 14.2H10.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      const svgPin = '<svg viewBox="0 0 20 20" fill="none"><path d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.16 13.04 2.7 10 2.7C6.96 2.7 4.5 5.16 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8.2" r="2" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const svgMoney = '<svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8.5H17.5" stroke="currentColor" stroke-width="1.6"/><path d="M6 12.5H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      const svgClock = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 6V10L12.8 11.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      const svgPhone = '<svg viewBox="0 0 20 20" fill="none"><path d="M6.2 3.5H8.5L9.6 6.8L8 7.9C8.8 9.6 10.4 11.2 12.1 12L13.2 10.4L16.5 11.5V13.8C16.5 15.1 15.4 16.2 14.1 16.1C8.3 15.6 4.4 11.7 3.9 5.9C3.8 4.6 4.9 3.5 6.2 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      const svgInfo = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2V13.5M10 6.5H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      const infoIconSvg = (ico) => {
+        if (ico === '📍' || ico === '📌' || ico === '🏠') return svgPin;
+        if (ico === '💰' || ico === '💳' || ico === '💵') return svgMoney;
+        if (ico === '🕒' || ico === '⏰') return svgClock;
+        if (ico === '📞' || ico === '📱') return svgPhone;
+        return svgInfo;
+      };
+
+      const blocks = [];
+      let featBuf = [];
+      let infoBuf = [];
+      let hasLead = false;
+
+      const capFirst = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+      const flushFeat = () => {
+        if (!featBuf.length) return;
+        const items = featBuf.map(text => {
+          const split = text.match(/^(.+?)(?:\s+[—–]\s+)(.+)$/);
+          if (split) {
+            return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(split[1])}</span><span class="desc-feat-text">${escapeHtml(capFirst(split[2]))}</span></div></div>`;
+          }
+          return `<div class="desc-feat"><span class="desc-feat-ico">${checkSvg}</span><div class="desc-feat-content"><span class="desc-feat-title">${escapeHtml(text)}</span></div></div>`;
+        }).join('');
+        blocks.push(`<div class="desc-features">${items}</div>`);
+        featBuf = [];
+      };
+
+      const flushInfo = () => {
+        if (!infoBuf.length) return;
+        const items = infoBuf.map(({ icon, text }) => {
+          const m = text.match(/^([^:]{2,32}):\s*(.+)$/);
+          const icoHtml = infoIconSvg(icon);
+          if (m) {
+            return `<div class="desc-info"><div class="desc-info-ico">${icoHtml}</div><div class="desc-info-content"><div class="desc-info-lbl">${escapeHtml(m[1])}</div><div class="desc-info-val">${escapeHtml(capFirst(m[2]))}</div></div></div>`;
+          }
+          return `<div class="desc-info"><div class="desc-info-ico">${icoHtml}</div><div class="desc-info-content"><div class="desc-info-val">${escapeHtml(text)}</div></div></div>`;
+        }).join('');
+        blocks.push(`<div class="desc-info-grid">${items}</div>`);
+        infoBuf = [];
+      };
+
+      for (const line of lines) {
+        if (checkRe.test(line)) {
+          flushInfo();
+          featBuf.push(line.replace(checkRe, '').trim());
+          continue;
+        }
+        const wm = line.match(warnRe);
+        if (wm) {
+          flushFeat();
+          flushInfo();
+          blocks.push(`<div class="desc-callout"><span class="desc-callout-ico">${warnSvg}</span><span>${escapeHtml(wm[2].trim())}</span></div>`);
+          continue;
+        }
+        const im = line.match(infoRe);
+        if (im) {
+          flushFeat();
+          infoBuf.push({ icon: im[1], text: im[2].trim() });
+          continue;
+        }
+        flushFeat();
+        flushInfo();
+        if (!hasLead) {
+          hasLead = true;
+          blocks.push(`<div class="desc-lead">${escapeHtml(line)}</div>`);
+        } else if (line.endsWith(':') && line.length <= 90) {
+          blocks.push(`<div class="desc-subhead">${escapeHtml(line.replace(/:$/, ''))}</div>`);
+        } else {
+          blocks.push(`<div class="desc-intro">${escapeHtml(line)}</div>`);
+        }
+      }
+      flushFeat();
+      flushInfo();
+      container.innerHTML = blocks.join('');
+    }
+
+    async function loadFreeSpots() {
+      const numEl = document.getElementById('free-spots-num');
+      try {
+        const r = await fetch('/api/settings');
+        if (!r.ok) return;
+        const d = await r.json();
+        if (numEl && typeof d.free_spots === 'number') {
+          numEl.textContent = d.free_spots;
+          const dot = document.getElementById('free-spots-dot');
+          if (dot) {
+            dot.classList.remove('low', 'empty');
+            if (d.free_spots === 0) dot.classList.add('empty');
+            else if (d.free_spots <= 5) dot.classList.add('low');
+          }
+          const noSpots = document.getElementById('no-spots-alert');
+          if (noSpots) noSpots.classList.toggle('hidden', d.free_spots > 0);
+        }
+        const descCard = document.getElementById('parking-desc-card');
+        const descText = document.getElementById('parking-desc-text');
+        const cEl = document.getElementById('contract-text');
+        if (cEl && (d.contract_text || '').trim()) cEl.textContent = formatLegalText(d.contract_text);
+        const pEl = document.getElementById('privacy-text');
+        if (pEl && (d.privacy_text || '').trim()) pEl.textContent = formatLegalText(d.privacy_text);
+        if (descCard && descText) {
+          if (d.description_enabled && (d.description_text || '').trim()) {
+            renderParkingDescription(descText, d.description_text);
+            descCard.classList.remove('hidden');
+          } else {
+            descCard.classList.add('hidden');
+          }
+        }
+      } catch (e) {}
+    }
+
     async function loadTariffs() {
       const r = await fetch('/api/tariffs');
       tariffs = await r.json();
-      if (tariffs.length && !selectedTariffId) selectedTariffId = tariffs[0].id;
       renderClientTariffs();
     }
 
@@ -1236,7 +1546,7 @@
         const finalPrice = Math.max(0, Math.round(t.price * (100 - disc) / 100));
         const priceHtml = disc ? `<span class="t-old">${t.price} ₽</span>${finalPrice} ₽` : `${t.price} ₽`;
         return `
-          <div class="tariff-card ${t.id === selectedTariffId ? 'selected' : ''}" onclick="selectTariff(${t.id})">
+          <div class="tariff-card ${t.id === selectedTariffId ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${t.id === selectedTariffId ? 'true' : 'false'}" onclick="selectTariff(${t.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTariff(${t.id});}">
             <div><div class="t-name">${t.name}</div>${t.description ? `<div class="t-desc">${t.description}</div>` : ''}</div>
             <span class="t-price">${priceHtml}</span>
           </div>
@@ -1289,7 +1599,19 @@
       btn.className = 'btn btn-sm btn-ok';
     }
 
-    async function registerAndPay() {
+    async function registerAndPay(btn) {
+      if (!document.getElementById('reg-agree').checked) {
+        const errEl = document.getElementById('reg-msg');
+        errEl.textContent = 'Прочитайте и примите условия договора перед оплатой.';
+        errEl.className = 'msg err';
+        return;
+      }
+      if (!document.getElementById('reg-pd-agree').checked) {
+        const errEl = document.getElementById('reg-msg');
+        errEl.textContent = 'Подтвердите согласие на обработку персональных данных.';
+        errEl.className = 'msg err';
+        return;
+      }
       const msg = document.getElementById('reg-msg');
       const payBox = document.getElementById('pay-box');
       const promoInp = document.getElementById('reg-promo');
@@ -1306,10 +1628,26 @@
         msg.className = 'msg err';
         return;
       }
-      const r = await fetch('/api/register', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
-      });
-      const data = await r.json();
+      if (!body.tariff_id) {
+        msg.textContent = 'Выберите тариф.';
+        msg.className = 'msg err';
+        return;
+      }
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Оформление...'; }
+      let r, data;
+      try {
+        r = await fetch('/api/register', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+        });
+        data = await r.json().catch(() => ({}));
+      } catch (e) {
+        msg.textContent = 'Ошибка соединения с сервером. Попробуйте ещё раз.';
+        msg.className = 'msg err';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       if (r.ok) {
         if (promoInp.value.trim() && !data.promo_code) {
           promoInp.value = '';
@@ -1320,28 +1658,57 @@
         payBox.classList.remove('hidden');
         const p = data.payment;
         const promoText = data.promo_code ? ` (${data.promo_code} -${data.discount_percent}%)` : '';
-        payBox.innerHTML = `
-          <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
-          <div>СБП: <b>${p.sbp_phone}</b> (${p.sbp_bank})</div>
-          <div style="color:var(--muted); margin-bottom:6px;">Получатель: ${p.sbp_recipient}</div>
-          <div class="pay-actions">
-            <button class="btn btn-sm btn-secondary" onclick="copyText('${p.sbp_phone}', this)">Скопировать номер</button>
-            <button class="btn btn-sm btn-ok" onclick="markUserPaid(${data.order_id}, this)">Я оплатил</button>
-          </div>
-        `;
+        const prov = (data.pay_provider || 'manual').toLowerCase();
+        const provNames = { yookassa: 'ЮKassa', robokassa: 'Robokassa', tbank: 'Т-Банк', cloudpayments: 'CloudPayments' };
+        if (prov !== 'manual') {
+          if (data.payment_url) {
+            payBox.innerHTML = `
+              <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
+              <div style="color:var(--muted); margin-bottom:10px;">Способ оплаты: <b>${provNames[prov] || prov}</b></div>
+              <div class="pay-actions">
+                <a class="btn btn-sm btn-primary" href="${data.payment_url}" target="_blank" rel="noopener" style="text-decoration:none;">Оплатить онлайн</a>
+              </div>
+            `;
+          } else {
+            payBox.innerHTML = `
+              <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
+              <div class="msg err" style="margin:0;">${data.payment_error || 'Не удалось создать ссылку на оплату. Проверьте настройки провайдера в админке.'}</div>
+            `;
+          }
+        } else {
+          payBox.innerHTML = `
+            <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
+            <div>СБП: <b>${p.sbp_phone}</b> (${p.sbp_bank})</div>
+            <div style="color:var(--muted); margin-bottom:6px;">Получатель: ${p.sbp_recipient}</div>
+            <div class="pay-actions">
+              <button class="btn btn-sm btn-secondary" onclick="copyText('${p.sbp_phone}', this)">Скопировать номер</button>
+              <button class="btn btn-sm btn-ok" onclick="markUserPaid(${data.order_id}, this)">Я оплатил</button>
+            </div>
+          `;
+        }
       } else {
         msg.textContent = data.detail || 'Ошибка';
         msg.className = 'msg err';
       }
     }
 
-            async function checkStatus() {
+    async function checkStatus(btn) {
       const box = document.getElementById('chk-result');
       const phone = document.getElementById('chk-phone').value.trim();
       if (!phone) return;
-      const r = await fetch('/api/status/' + encodeURIComponent(phone));
-      if (!r.ok) { box.innerHTML = '<div class="msg err">Номер не найден в базе.</div>'; return; }
-      const d = await r.json();
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Поиск...'; }
+      let r, d;
+      try {
+        r = await fetch('/api/status/' + encodeURIComponent(phone));
+        if (!r.ok) { box.innerHTML = '<div class="msg err">Номер не найден в базе.</div>'; return; }
+        d = await r.json();
+      } catch (e) {
+        box.innerHTML = '<div class="msg err">Ошибка соединения с сервером.</div>';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       const stHumanMap = {
         pending_add: 'Подключается',
         pending: 'Ожидает подключения',
@@ -1349,7 +1716,7 @@
         pending_del: 'Отключается',
         free: 'Не активен'
       };
-      const cars = (d.vehicles || []).map(v => `${v.plate}${v.model ? ' · ' + v.model : ''}`).join('<br>') || '—';
+      const cars = (d.vehicles || []).map(v => `<b>${v.plate}</b>${v.model ? ' · ' + v.model : ''}${v.spot ? ` <span class="adm-spot-tag">Место ${v.spot}</span>` : ''} <span style="color:var(--muted)">${v.valid_until ? '— до ' + v.valid_until : '— не оплачена'}${v.debt_amount > 0 ? ` <span class="pill st-error">Долг: ${v.debt_days} дн. (${v.debt_amount} ₽)</span>` : ''}</span>`).join('<br>') || '—';
       const gateBtns = (d.slot && d.slot.status === 'active' && d.gate_phone)
         ? `<div class="pay-actions" style="margin-top:10px;">
              <a class="btn btn-sm btn-ok" href="tel:${d.gate_phone}">Позвонить на парковку</a>
@@ -1359,9 +1726,7 @@
       let slotHtml = '<div style="color:var(--muted)">Доступ не оформлен</div>';
       if (d.slot) {
         const stLabel = stHumanMap[d.slot.status] || d.slot.status;
-        const spotVal = d.slot.spot || d.slot.number || '';
         slotHtml = `
-          ${spotVal ? `<div style="margin-bottom:4px;">Парковочное место: ${spotVal}</div>` : ''}
           <div style="margin-bottom:4px;">Статус: ${stLabel}</div>
           <div style="color:var(--muted)">Действует до: ${d.slot.valid_until || '—'}</div>
           ${gateBtns}
@@ -1377,6 +1742,35 @@
     }
 
     function getAdminPass() { return document.getElementById('adm-pass').value || localStorage.getItem('adm_pass') || ''; }
+    function adminHeaders() { return {'X-Admin-Password': getAdminPass()}; }
+
+        
+    async function admGrantVehicle(vid, days) {
+      const r = await fetch(`/api/admin/vehicles/${vid}/grant`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...adminHeaders() },
+        body: JSON.stringify({ days })
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        alert(d.detail || "Ошибка продления");
+        return;
+      }
+      await loadAdmin();
+    }
+    async function admRevokeVehicle(vid, plate) {
+      if (!confirm(`Сбросить оплату для авто ${plate}?`)) return;
+      const r = await fetch(`/api/admin/vehicles/${vid}/revoke`, {
+        method: "POST",
+        headers: adminHeaders()
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        alert(d.detail || "Ошибка сброса");
+        return;
+      }
+      await loadAdmin();
+    }
 
         function renderUsers() {
       const q = (document.getElementById('user-search').value || '').trim().toLowerCase();
@@ -1391,19 +1785,16 @@
         free: 'Не активен'
       };
       document.getElementById('users-body').innerHTML = filtered.map(u => {
-        const cars = (u.vehicles || []).map(v => v.plate).filter(Boolean).join(', ') || '—';
+        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${v.plate}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${v.spot}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${v.plate}" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
         let slotHtml = '<span class="adm-meta">Нет доступа</span>';
         if (u.slot) {
           const stLabel = stMap[u.slot.status] || u.slot.status;
-          const spotTag = u.slot.spot ? `<span class="adm-spot-tag">Место ${u.slot.spot}</span>` : '';
           slotHtml = `
-            <div><span class="pill st-${u.slot.status}">${stLabel}</span>${spotTag}</div>
+            <div><span class="pill st-${u.slot.status}">${stLabel}</span></div>
             <div class="adm-meta">#${u.slot.number} · до ${u.slot.valid_until || '—'}</div>
           `;
         }
-        const spotBtn = u.slot
-          ? `<button class="adm-btn adm-btn-spot" onclick="if(window.xsvcSetSpot) xsvcSetSpot(${u.id}, '${u.slot.spot || ''}')">Место</button>`
-          : '';
+        const spotBtn = '';
         return `<tr>
           <td>${u.id}</td>
           <td><b>+${u.phone}</b></td>
@@ -1411,10 +1802,10 @@
           <td>${slotHtml}</td>
           <td style="white-space:nowrap;">
             <div class="adm-actions">
-              <button class="adm-btn" onclick="adminGrant(${u.id}, 1)">+1д</button>
-              <button class="adm-btn adm-btn-ok" onclick="adminGrant(${u.id}, 30)">+30д</button>
+              <button class="adm-btn" title="Продлить ячейку RTU на 1 дн." onclick="adminGrant(${u.id}, 1)">Яч. +1д</button>
+              <button class="adm-btn adm-btn-ok" title="Продлить ячейку RTU на 30 дн." onclick="adminGrant(${u.id}, 30)">Яч. +30д</button>
               ${spotBtn}
-              <button class="adm-btn adm-btn-del" title="Отключить доступ" onclick="adminRevoke(${u.id})">×</button>
+              <button class="adm-btn adm-btn-del" title="Отключить номер в RTU5024" onclick="adminRevoke(${u.id})">×</button>
             </div>
           </td>
         </tr>`;
@@ -1423,15 +1814,20 @@
 
     function renderQrs(botUser) {
       const siteUrl = window.location.origin;
+      const siteQr = `/api/qr?data=${encodeURIComponent(siteUrl)}`;
       let html = `<div class="qr-item">
-        <img src="/api/qr?data=${encodeURIComponent(siteUrl)}" alt="QR Сайт" />
+        <img src="${siteQr}" alt="QR Сайт" />
         <b>Оплата парковки (Сайт)</b><br><small>${siteUrl}</small>
+        <div style="margin-top:10px;"><a class="btn btn-sm btn-secondary no-print" href="${siteQr}" download="qr_parking_site.svg">Скачать SVG</a></div>
       </div>`;
       if (botUser) {
-        const botUrl = 'https://t.me/' + botUser.replace(/^@/, '');
+        const botName = botUser.replace(/^@/, '');
+        const botUrl = 'https://t.me/' + botName;
+        const botQr = `/api/qr?data=${encodeURIComponent(botUrl)}`;
         html += `<div class="qr-item">
-          <img src="/api/qr?data=${encodeURIComponent(botUrl)}" alt="QR Бот" />
-          <b>Telegram-бот парковки</b><br><small>@${botUser.replace(/^@/, '')}</small>
+          <img src="${botQr}" alt="QR Бот" />
+          <b>Telegram-бот парковки</b><br><small>@${botName}</small>
+          <div style="margin-top:10px;"><a class="btn btn-sm btn-secondary no-print" href="${botQr}" download="qr_parking_bot.svg">Скачать SVG</a></div>
         </div>`;
       }
       document.getElementById('qr-box').innerHTML = html;
@@ -1464,10 +1860,18 @@
 
       const cfg = await cfgRes.json();
       document.getElementById('set-sbp-phone').value = cfg.sbp_phone;
+      renderBotAdminCells(cfg.bot_admin_ids ?? cfg.admin_ids ?? '');
       document.getElementById('set-sbp-bank').value = cfg.sbp_bank;
       document.getElementById('set-sbp-rec').value = cfg.sbp_recipient;
       document.getElementById('set-gate-phone').value = cfg.gate_phone;
       document.getElementById('set-bot-user').value = cfg.bot_username;
+      document.getElementById('set-max-spots').value = cfg.max_spots ?? 200;
+      document.getElementById('set-desc-enabled').checked = !!cfg.description_enabled;
+      document.getElementById('set-desc-text').value = cfg.description_text || '';
+      document.getElementById('set-contract-text').value = cfg.contract_text ?? '';
+      if (document.getElementById('set-privacy-text')) {
+        document.getElementById('set-privacy-text').value = cfg.privacy_text ?? '';
+      }
       renderQrs(cfg.bot_username);
 
       const orders = await oRes.json();
@@ -1480,8 +1884,10 @@
         <td><b>${o.amount} ₽</b></td>
         <td><span class="pill st-${o.status}">${stLabels[o.status] || o.status}</span></td>
         <td style="white-space:nowrap;">${(o.status === 'pending' || o.status === 'paid_by_user') ? `
-          <button class="btn btn-sm btn-ok" onclick="confirmOrder(${o.id})">Ок</button>
-          <button class="btn btn-sm btn-del" onclick="rejectOrder(${o.id})">×</button>
+          <div class="adm-actions">
+            <button class="adm-btn adm-btn-ok" onclick="confirmOrder(${o.id})">Ок</button>
+            <button class="adm-btn adm-btn-del" title="Отклонить" onclick="rejectOrder(${o.id})">×</button>
+          </div>
         ` : ''}</td>
       </tr>`).join('');
 
@@ -1533,10 +1939,33 @@
       renderUsers();
 
       const queue = await qRes.json();
+      const qSt = { pending: 'ожидает', sent: 'отправлено', error: 'ошибка', cancelled: 'отменено' };
       document.getElementById('queue-body').innerHTML = queue.map(q => `<tr>
         <td>${q.id}</td><td><span style="color:var(--muted)">${q.created_at}</span></td><td>${q.slot ? '#' + q.slot : '—'}</td>
-        <td><code>${q.command}</code></td><td><span class="pill st-${q.status}">${q.status}</span></td>
+        <td><code>${q.command}</code></td><td><span class="pill st-${q.status}">${qSt[q.status] || q.status}</span></td>
+        <td>${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelSms(${q.id})">Отменить</button>` : '<span style="color:var(--muted)">—</span>'}</td>
       </tr>`).join('');
+
+      admLoadExtraServices();
+      admLoadServiceOrders();
+      admLoadOverstay();
+    }
+
+    async function cancelSms(id) {
+      await fetch(`/api/admin/queue/${id}/cancel`, {
+        method: 'POST',
+        headers: {'X-Admin-Password': getAdminPass()}
+      });
+      loadAdmin();
+    }
+
+    async function clearPendingSms() {
+      if (!confirm('Отменить все ожидающие SMS в очереди?')) return;
+      await fetch('/api/admin/queue/clear-pending', {
+        method: 'POST',
+        headers: {'X-Admin-Password': getAdminPass()}
+      });
+      loadAdmin();
     }
 
     async function openGateNow() {
@@ -1578,22 +2007,95 @@
       setTimeout(() => m.textContent = '', 3000);
     }
 
+
+    function addBotAdminCell(val = '', focusNew = false) {
+      const box = document.getElementById('bot-admin-cells');
+      if (!box) return;
+      const cell = document.createElement('div');
+      cell.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:var(--card-elev);border:1px solid var(--border);';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.inputMode = 'numeric';
+      inp.className = 'bot-admin-cell-inp';
+      inp.placeholder = 'Telegram ID';
+      inp.value = String(val || '').replace(/\D/g, '');
+      inp.style.cssText = 'flex:1;min-width:0;padding:6px 8px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-variant-numeric:tabular-nums;';
+      inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ''); };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'adm-btn adm-btn-del';
+      del.style.marginLeft = '0';
+      del.title = 'Удалить';
+      del.textContent = '×';
+      del.onclick = () => {
+        cell.remove();
+        if (!box.children.length) addBotAdminCell('', false);
+      };
+      cell.appendChild(inp);
+      cell.appendChild(del);
+      box.appendChild(cell);
+      if (focusNew) inp.focus();
+    }
+
+    function renderBotAdminCells(rawIds) {
+      const box = document.getElementById('bot-admin-cells');
+      if (!box) return;
+      box.innerHTML = '';
+      const list = Array.isArray(rawIds)
+        ? rawIds.map(String)
+        : String(rawIds || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+      if (!list.length) {
+        addBotAdminCell('', false);
+      } else {
+        list.forEach(id => addBotAdminCell(id, false));
+      }
+    }
+
+    function collectBotAdminIds() {
+      return Array.from(document.querySelectorAll('.bot-admin-cell-inp'))
+        .map(el => el.value.replace(/\D/g, '').trim())
+        .filter(Boolean)
+        .join(',');
+    }
+
     async function saveSettings() {
-      await fetch('/api/admin/settings', {
+      const m = document.getElementById('pay-set-msg');
+      const r = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: {'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass()},
         body: JSON.stringify({
           sbp_phone: document.getElementById('set-sbp-phone').value,
+          bot_admin_ids: collectBotAdminIds(),
           sbp_bank: document.getElementById('set-sbp-bank').value,
           sbp_recipient: document.getElementById('set-sbp-rec').value,
           gate_phone: document.getElementById('set-gate-phone').value,
           bot_username: document.getElementById('set-bot-user').value,
+          max_spots: parseInt(document.getElementById('set-max-spots').value, 10) || 0,
+          description_enabled: document.getElementById('set-desc-enabled').checked,
+          description_text: document.getElementById('set-desc-text').value,
+          contract_text: document.getElementById('set-contract-text').value,
+          privacy_text: document.getElementById('set-privacy-text')?.value ?? '',
         }),
       });
-      const m = document.getElementById('pay-set-msg');
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        m.textContent = err.detail || 'Ошибка сохранения настроек';
+        m.className = 'msg err';
+        return;
+      }
       m.textContent = 'Настройки сохранены';
+      m.className = 'msg ok';
       setTimeout(() => m.textContent = '', 2000);
-      loadAdmin();
+      await loadAdmin();
+      await loadFreeSpots();
+    }
+
+    function syncSbpFieldsVisibility() {
+      const sel = document.getElementById('pay-provider');
+      const wrap = document.getElementById('sbp-fields-wrap');
+      if (!sel || !wrap) return;
+      const v = (sel.value || '').toLowerCase();
+      wrap.style.display = (v === '' || v === 'none' || v === 'sbp' || v === 'manual') ? 'grid' : 'none';
     }
 
     async function createPromo() {
@@ -1714,14 +2216,24 @@
     }
 
     
+    function syncModalScrollLock() {
+      const anyOpen = ['help-modal', 'contract-modal', 'privacy-modal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
     function openHelpModal() {
       const ph = document.getElementById('chk-phone').value || document.getElementById('reg-phone').value || '';
       if (ph && !document.getElementById('help-phone').value) document.getElementById('help-phone').value = ph;
       document.getElementById('help-msg').textContent = '';
       document.getElementById('help-modal').classList.remove('hidden');
+      syncModalScrollLock();
     }
     function closeHelpModal() {
       document.getElementById('help-modal').classList.add('hidden');
+      syncModalScrollLock();
     }
     async function sendSupport(btn) {
       const text = document.getElementById('help-text').value.trim();
@@ -1791,6 +2303,7 @@
         wh.classList.remove('hidden');
         document.getElementById('pay-webhook-url').textContent = window.location.origin + '/api/payments/webhook/' + prov;
       }
+      syncSbpFieldsVisibility();
     }
 
     async function unlockPayments() {
@@ -1877,7 +2390,13 @@
         closeBentoPop();
       }
     });
-    window.addEventListener('scroll', closeBentoPop, {passive: true, capture: true});
+    window.addEventListener('scroll', (e) => {
+      if (!activeBentoPop) return;
+      if (e.target === activeBentoPop || (activeBentoPop.contains && activeBentoPop.contains(e.target))) return;
+      if (e.target === document || e.target === window || (activeBentoTrig && e.target.contains && e.target.contains(activeBentoTrig))) {
+        closeBentoPop();
+      }
+    }, {passive: true, capture: true});
     window.addEventListener('resize', closeBentoPop);
 
     function positionPopover(pop, trig) {
@@ -2027,616 +2546,152 @@
     }).observe(document.body, {childList: true, subtree: true});
     syncBentoControls();
 
-    loadTariffs();
-  </script>
-
-<script>
-  (function() {
+    
+    /* === Дополнительные услуги и назначение места === */
     let xsvcCatalog = [];
 
-    
-    };
-
     async function xsvcLoadPublic() {
-      const res = await fetch("/api/extra-services");
-      if (!res.ok) return;
-      xsvcCatalog = await res.json();
-      const sel = document.getElementById("xsvc-select");
+      const sel = document.getElementById('xsvc-select');
       if (!sel) return;
-      sel.innerHTML = xsvcCatalog.map(s => `<option value="${s.id}">${s.name} — ${s.price} ₽</option>`).join("");
-      xsvcRenderPrice();
+      try {
+        const res = await fetch('/api/extra-services');
+        if (!res.ok) return;
+        xsvcCatalog = await res.json();
+        if (!xsvcCatalog.length) {
+          sel.innerHTML = '<option value="">Нет доступных услуг</option>';
+        } else {
+          sel.innerHTML = xsvcCatalog.map(item => `<option value="${item.id}">${item.name} — ${item.price} ₽</option>`).join('');
+        }
+        if (sel._bentoSync) sel._bentoSync();
+        xsvcRenderPrice();
+      } catch (e) {}
     }
 
-    window.xsvcRenderPrice = function() {
-      const sel = document.getElementById("xsvc-select");
-      const hint = document.getElementById("xsvc-price-hint");
+    function xsvcRenderPrice() {
+      const sel = document.getElementById('xsvc-select');
+      const hint = document.getElementById('xsvc-price-hint');
       if (!sel || !hint) return;
       const item = xsvcCatalog.find(x => x.id === Number(sel.value));
-      hint.textContent = item ? `К оплате: ${item.price} ₽` : "";
-    };
+      hint.textContent = item ? `К оплате: ${item.price} ₽` : '';
+    }
 
-    window.xsvcSubmitOrder = async function() {
-      const msg = document.getElementById("xsvc-status-msg");
-      const payBox = document.getElementById("xsvc-pay-box");
-      msg.textContent = "";
-      const payload = {
-        service_id: Number(document.getElementById("xsvc-select").value),
-        spot: document.getElementById("xsvc-spot").value.trim(),
-        phone: document.getElementById("xsvc-phone").value.trim(),
-        comment: document.getElementById("xsvc-comment").value.trim(),
-      };
-      const res = await fetch("/api/extra-services/order", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
+    async function xsvcOpenForm() {
+      const panel = document.getElementById('xsvc-order-panel');
+      const openBtn = document.getElementById('xsvc-open-btn');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (openBtn) openBtn.classList.add('hidden');
+      await xsvcLoadPublic();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function xsvcCloseForm() {
+      const panel = document.getElementById('xsvc-order-panel');
+      const openBtn = document.getElementById('xsvc-open-btn');
+      if (panel) panel.classList.add('hidden');
+      if (openBtn) openBtn.classList.remove('hidden');
+    }
+
+    async function xsvcSubmitOrder(btn) {
+      const msg = document.getElementById('xsvc-status-msg');
+      const payBox = document.getElementById('xsvc-pay-box');
+      msg.textContent = '';
+      payBox.classList.add('hidden');
+      const svcId = Number(document.getElementById('xsvc-select').value);
+      const phone = document.getElementById('xsvc-phone').value.trim();
+      const spot = document.getElementById('xsvc-spot').value.trim();
+      const comment = document.getElementById('xsvc-comment').value.trim();
+      if (!svcId) { msg.textContent = 'Выберите услугу.'; msg.className = 'msg err'; return; }
+      if (!phone) { msg.textContent = 'Укажите номер телефона.'; msg.className = 'msg err'; return; }
+
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Оформление...'; }
+      let res, data;
+      try {
+        res = await fetch('/api/extra-services/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service_id: svcId, phone, spot, comment })
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (e) {
+        msg.textContent = 'Ошибка соединения с сервером.';
+        msg.className = 'msg err';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
       if (!res.ok) {
-        msg.textContent = data.detail || "Ошибка оформления";
+        msg.textContent = data.detail || 'Ошибка оформления заказа';
+        msg.className = 'msg err';
         return;
       }
+      const item = xsvcCatalog.find(x => x.id === svcId);
       const p = data.payment || {};
-      payBox.style.display = "block";
+      payBox.classList.remove('hidden');
       payBox.innerHTML = `
-        <div style="font-weight:600;margin-bottom:4px;">Заказ #${data.order_id} · ${data.service_name} — ${data.amount} ₽</div>
-        <div style="font-size:12px;line-height:1.45;">
-          Место: <b>${data.spot}</b><br>
-          Телефон: <b>${data.phone}</b><br>
-          ${data.comment ? `Комментарий: <b>${data.comment}</b><br>` : ""}
-          СБП: <b>${p.sbp_phone || ""}</b> (${p.sbp_bank || ""}, ${p.sbp_recipient || ""})
+        <div style="font-weight:600;margin-bottom:6px;">Заказ #${data.order_id} · ${item ? item.name : 'Доп. услуга'} — ${data.amount} ₽</div>
+        <div>СБП: <b>${p.sbp_phone || ''}</b> (${p.sbp_bank || ''})</div>
+        <div style="color:var(--muted);margin-bottom:6px;">Получатель: ${p.sbp_recipient || ''}</div>
+        <div class="pay-actions">
+          <button class="btn btn-sm btn-secondary" onclick="copyText('${p.sbp_phone || ''}', this)">Скопировать номер</button>
+          <button class="btn btn-sm btn-ok" onclick="xsvcMarkPaid(${data.order_id}, this)">Я оплатил</button>
         </div>
-        <button type="button" onclick="xsvcConfirmPaid(${data.order_id})" style="margin-top:8px;padding:8px 14px;border-radius:10px;border:0;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;width:100%;">Подтвердить оплату</button>
       `;
-    };
+    }
 
-    window.xsvcConfirmPaid = async function(orderId) {
-      const res = await fetch(`/api/extra-services/orders/${orderId}/paid`, { method: "POST" });
-      const payBox = document.getElementById("xsvc-pay-box");
-      if (res.ok) {
-        payBox.innerHTML = `<div style="font-weight:600;font-size:12px;">Оплата по заказу #${orderId} подтверждена! Уведомление отправлено администратору.</div>`;
+    async function xsvcMarkPaid(orderId, btn) {
+      btn.disabled = true;
+      btn.textContent = 'Отправка...';
+      const r = await fetch(`/api/extra-services/orders/${orderId}/paid`, { method: 'POST' });
+      if (r.ok) {
+        btn.textContent = 'Отправлено админу';
+        btn.className = 'btn btn-sm btn-ok';
       } else {
-        payBox.innerHTML = `<div style="font-size:12px;">Не удалось отправить уведомление об оплате.</div>`;
-      }
-    };
-
-    function getAdminPass() {
-      for (const k of Object.keys(localStorage)) {
-        if (k.toLowerCase().includes("admin") && localStorage.getItem(k)) return localStorage.getItem(k);
-      }
-      for (const k of Object.keys(sessionStorage)) {
-        if (k.toLowerCase().includes("admin") && sessionStorage.getItem(k)) return sessionStorage.getItem(k);
-      }
-      return "";
-    }
-
-    window.xsvcLoadAdmin = async function() {
-      const pass = getAdminPass();
-      const box = document.getElementById("xsvc-admin-box");
-      if (!box) return;
-      if (!pass) { box.style.display = "none"; return; }
-      const res = await fetch("/api/admin/extra-services", { headers: { "X-Admin-Password": pass } });
-      if (!res.ok) { box.style.display = "none"; return; }
-      box.style.display = "block";
-      const rows = await res.json();
-      const list = document.getElementById("xsvc-adm-list");
-      list.innerHTML = rows.map(r => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;">
-          <div><b>${r.name}</b> — ${r.price} ₽ <span style="opacity:.65;">(${r.is_active ? "акт." : "скр."})</span></div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" onclick="xsvcEditItem(${r.id})" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(128,128,140,.35);background:transparent;color:inherit;cursor:pointer;">Изм.</button>
-            <button type="button" onclick="xsvcDeleteItem(${r.id})" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,69,58,.45);background:transparent;color:#ff453a;cursor:pointer;">Уд.</button>
-          </div>
-        </div>
-      `).join("");
-      window._xsvcAdminRows = rows;
-    };
-
-    window.xsvcEditItem = function(id) {
-      const r = (window._xsvcAdminRows || []).find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("xsvc-edit-id").value = r.id;
-      document.getElementById("xsvc-adm-name").value = r.name;
-      document.getElementById("xsvc-adm-price").value = r.price;
-      document.getElementById("xsvc-adm-desc").value = r.description || "";
-      document.getElementById("xsvc-adm-active").checked = !!r.is_active;
-    };
-
-    window.xsvcResetAdminForm = function() {
-      document.getElementById("xsvc-edit-id").value = "";
-      document.getElementById("xsvc-adm-name").value = "";
-      document.getElementById("xsvc-adm-price").value = "";
-      document.getElementById("xsvc-adm-desc").value = "";
-      document.getElementById("xsvc-adm-active").checked = true;
-    };
-
-    window.xsvcSaveAdmin = async function() {
-      const pass = getAdminPass();
-      if (!pass) return;
-      const id = document.getElementById("xsvc-edit-id").value;
-      const payload = {
-        name: document.getElementById("xsvc-adm-name").value.trim(),
-        price: Number(document.getElementById("xsvc-adm-price").value || 0),
-        description: document.getElementById("xsvc-adm-desc").value.trim(),
-        is_active: document.getElementById("xsvc-adm-active").checked,
-      };
-      const url = id ? `/api/admin/extra-services/${id}` : "/api/admin/extra-services";
-      const method = id ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", "X-Admin-Password": pass },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        xsvcResetAdminForm();
-        await xsvcLoadAdmin();
-        await xsvcLoadPublic();
-      }
-    };
-
-    window.xsvcDeleteItem = async function(id) {
-      const pass = getAdminPass();
-      if (!pass) return;
-      const res = await fetch(`/api/admin/extra-services/${id}`, {
-        method: "DELETE",
-        headers: { "X-Admin-Password": pass },
-      });
-      if (res.ok) {
-        await xsvcLoadAdmin();
-        await xsvcLoadPublic();
-      }
-    };
-
-    xsvcLoadPublic();
-    setInterval(xsvcLoadAdmin, 2500);
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    const statusBox = document.getElementById("statusResult") || document.getElementById("status-result") || document.querySelector("[data-status-result]");
-    const origFetch = window.fetch.bind(window);
-
-    window.fetch = async function(input, init) {
-      const resp = await origFetch(input, init);
-      const url = typeof input === "string" ? input : (input && input.url) || "";
-      if (url.includes("/api/status/") && resp.ok) {
-        try {
-          const clone = resp.clone();
-          const data = await clone.json();
-          const spot = data && data.slot && data.slot.spot;
-          if (spot) {
-            setTimeout(() => {
-              const host = statusBox || document.body;
-              if (!document.getElementById("assigned-spot-badge") && host) {
-                const badge = document.createElement("div");
-                badge.id = "assigned-spot-badge";
-                badge.style.cssText = "margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(10,132,255,.14);border:1px solid rgba(10,132,255,.35);font-size:13px;font-weight:600;";
-                badge.textContent = "Назначенное место: " + spot;
-                const targets = Array.from(document.querySelectorAll("div, p, span")).filter(el => el.children.length === 0 && /ячейк|статус|доступ/i.test(el.textContent || ""));
-                if (targets.length) {
-                  targets[targets.length - 1].insertAdjacentElement("afterend", badge);
-                }
-              } else if (document.getElementById("assigned-spot-badge")) {
-                document.getElementById("assigned-spot-badge").textContent = "Назначенное место: " + spot;
-              }
-            }, 60);
-          }
-        } catch (e) {}
-      }
-      return resp;
-    };
-
-    window.xsvcSetUserSpot = async function() {
-      const uid = Number(document.getElementById("xsvc-spot-uid").value);
-      const spot = document.getElementById("xsvc-spot-val").value.trim();
-      const msg = document.getElementById("xsvc-spot-msg");
-      let pass = "";
-      for (const k of Object.keys(localStorage)) {
-        if (k.toLowerCase().includes("admin") && localStorage.getItem(k)) { pass = localStorage.getItem(k); break; }
-      }
-      if (!pass) {
-        for (const k of Object.keys(sessionStorage)) {
-          if (k.toLowerCase().includes("admin") && sessionStorage.getItem(k)) { pass = sessionStorage.getItem(k); break; }
-        }
-      }
-      const res = await fetch("/api/admin/set-spot", {
-        method: "POST",
-        headers: {"Content-Type": "application/json", "X-Admin-Password": pass},
-        body: JSON.stringify({user_id: uid, spot})
-      });
-      const out = await res.json().catch(() => ({}));
-      msg.textContent = res.ok ? `Назначено место: ${out.spot} (ячейка #${out.slot_number})` : (out.detail || "Ошибка");
-    };
-
-    const admBox = document.getElementById("xsvc-admin-box");
-    if (admBox && !document.getElementById("xsvc-spot-changer")) {
-      const div = document.createElement("div");
-      div.id = "xsvc-spot-changer";
-      div.style.cssText = "margin-top:12px;padding-top:12px;border-top:1px solid rgba(128,128,140,.25);";
-      div.innerHTML = `
-        <div style="font-weight:600;margin-bottom:6px;font-size:12px;">Назначение / смена места пользователю</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <input id="xsvc-spot-uid" type="number" placeholder="ID клиента" style="width:95px;padding:7px 9px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;font-size:12px;">
-          <input id="xsvc-spot-val" type="text" placeholder="Место (например, 12)" style="flex:1;min-width:120px;padding:7px 9px;border-radius:10px;border:1px solid rgba(128,128,140,.3);background:rgba(255,255,255,.06);color:inherit;font-size:12px;">
-          <button type="button" onclick="xsvcSetUserSpot()" style="padding:7px 12px;border-radius:10px;border:0;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">Сменить место</button>
-        </div>
-        <div id="xsvc-spot-msg" style="margin-top:6px;font-size:12px;"></div>
-      `;
-      admBox.appendChild(div);
-    }
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    function applyFiveRowScroll() {
-      const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6, div, span, label"))
-        .filter(el => el.children.length === 0 && /^(заявки на оплату|очередь sms)$/i.test((el.textContent || "").trim()));
-
-      for (const h of headings) {
-        let parent = h.parentElement;
-        let container = null;
-        for (let depth = 0; depth < 3 && parent; depth++, parent = parent.parentElement) {
-          const table = parent.querySelector("table tbody") || parent.querySelector("table");
-          if (table) {
-            const rows = Array.from(table.querySelectorAll("tr")).filter(tr => !tr.querySelector("th"));
-            if (rows.length > 5 && rows[4]) {
-              const rowRect = rows[4].getBoundingClientRect();
-              const tblRect = table.getBoundingClientRect();
-              const capH = Math.max(220, Math.round(rowRect.bottom - tblRect.top + 8));
-              container = table.parentElement;
-              if (container && !container.classList.contains("card")) {
-                container.style.maxHeight = capH + "px";
-                container.style.overflowY = "auto";
-                container.classList.add("xsvc-capped-scroll");
-              }
-              break;
-            }
-          }
-        }
-          }
-          const listBox = Array.from(parent.children).find(ch => ch !== h && ch.children && ch.children.length > 5);
-          if (listBox) {
-            const items = Array.from(listBox.children);
-            const firstTop = items[0].getBoundingClientRect().top;
-            const fifthBottom = items[4].getBoundingClientRect().bottom;
-            const capH = Math.max(220, Math.round(fifthBottom - firstTop + 8));
-            listBox.style.maxHeight = capH + "px";
-            listBox.style.overflowY = "auto";
-            listBox.classList.add("xsvc-capped-scroll");
-            break;
-          }
-        }
+        btn.disabled = false;
+        btn.textContent = 'Я оплатил';
+        alert('Не удалось отправить уведомление об оплате');
       }
     }
 
-    const obs = new MutationObserver(() => applyFiveRowScroll());
-    obs.observe(document.body, { childList: true, subtree: true });
-    setInterval(applyFiveRowScroll, 1500);
-    window.addEventListener("load", applyFiveRowScroll);
-  })();
-  </script>
-
-
-  <script>
-  /* xsvc-render-spots-everywhere */
-  (function() {
-    const origFetch = window.fetch.bind(window);
-    let lastStatusData = null;
-    let lastUsersData = null;
-
-    function getAdminPass() {
-      for (const k of Object.keys(localStorage)) {
-        if (k.toLowerCase().includes("admin") && localStorage.getItem(k)) return localStorage.getItem(k);
-      }
-      for (const k of Object.keys(sessionStorage)) {
-        if (k.toLowerCase().includes("admin") && sessionStorage.getItem(k)) return sessionStorage.getItem(k);
-      }
-      return "";
-    }
-
-    function renderUsersTableSpots() {
-      if (!Array.isArray(lastUsersData) || !lastUsersData.length) return;
-      const byId = new Map(lastUsersData.map(u => [String(u.id), u]));
-      const byPhone = new Map(lastUsersData.map(u => [String(u.phone).replace(/\D/g, ""), u]));
-
-      document.querySelectorAll("table tbody tr").forEach(tr => {
-        const cells = Array.from(tr.children);
-        if (cells.length < 4) return;
-        const idText = (cells[0].textContent || "").trim();
-        const phoneDigits = (cells[1].textContent || "").replace(/\D/g, "");
-        const u = byId.get(idText) || byPhone.get(phoneDigits);
-        if (!u || !u.slot) return;
-        const spot = u.slot.spot || u.slot.number || "";
-        const cellSlot = cells[3];
-        if (!cellSlot.querySelector(".xsvc-spot-tag")) {
-          const tag = document.createElement("div");
-          tag.className = "xsvc-spot-tag";
-          tag.style.cssText = "margin-top:4px;font-size:12px;font-weight:600;color:#38bdf8;";
-          tag.textContent = "Место: " + spot;
-          cellSlot.appendChild(tag);
-        } else {
-          cellSlot.querySelector(".xsvc-spot-tag").textContent = "Место: " + spot;
-        }
-        const actCell = cells[cells.length - 1];
-        if (actCell && !actCell.querySelector(".xsvc-edit-spot-btn")) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "xsvc-edit-spot-btn";
-          btn.textContent = "Место";
-          btn.style.cssText = "margin-left:6px;padding:4px 8px;border-radius:8px;border:1px solid rgba(128,128,140,.35);background:rgba(10,132,255,.15);color:inherit;font-size:11px;cursor:pointer;";
-          btn.onclick = async () => {
-            const nextSpot = prompt("Введите новое место для +" + u.phone + ":", spot);
-            if (!nextSpot || !nextSpot.trim()) return;
-            const pass = getAdminPass();
-            const r = await fetch("/api/admin/set-spot", {
-              method: "POST",
-              headers: {"Content-Type": "application/json", "X-Admin-Password": pass},
-              body: JSON.stringify({user_id: u.id, spot: nextSpot.trim()})
-            });
-            if (r.ok) {
-              u.slot.spot = nextSpot.trim();
-              renderUsersTableSpots();
-            }
-          };
-          actCell.appendChild(btn);
-        }
-      });
-    }
-
-    window.fetch = async function(input, init) {
-      const resp = await origFetch(input, init);
-      const url = typeof input === "string" ? input : (input && input.url) || "";
-      if (url.includes("/api/status/") && resp.ok) {
-        try {
-          lastStatusData = await resp.clone().json();
-          setTimeout(renderStatusSpot, 50);
-        } catch (e) {}
-      }
-      if (url.includes("/api/admin/users") && resp.ok) {
-        try {
-          lastUsersData = await resp.clone().json();
-          setTimeout(renderUsersTableSpots, 80);
-        } catch (e) {}
-      }
-      return resp;
-    };
-
-    setInterval(() => {
-      const oldBadge = document.getElementById("xsvc-status-spot-line"); if (oldBadge) oldBadge.remove();
-      renderUsersTableSpots();
-    }, 1200);
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    const HUMAN_STATUS = {
-      "pending_add": "Подключается",
-      "pending": "Ожидает подключения",
-      "active": "Активен",
-      "pending_del": "Отключается",
-      "free": "Не активен",
-      "rejected": "Отклонено",
-      "paid": "Оплачено"
-    };
-
-    function humanizeStatuses(root = document.body) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        const raw = node.nodeValue || "";
-        let next = raw;
-        for (const [code, label] of Object.entries(HUMAN_STATUS)) {
-          next = next.replace(new RegExp("\\b" + code + "\\b", "g"), label);
-        }
-        if (next !== raw) {
-          node.nodeValue = next;
-        }
-      }
-    }
-
-    const obs = new MutationObserver(() => humanizeStatuses());
-    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
-    setInterval(() => humanizeStatuses(), 800);
-    window.addEventListener("load", () => humanizeStatuses());
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    function cleanDriverStatusCell() {
-      const statusCard = Array.from(document.querySelectorAll("div, section, .card"))
-        .find(el => /проверить мой статус/i.test(el.innerText || "") && el.querySelector("button"));
-      if (!statusCard) return;
-
-      const walker = document.createTreeWalker(statusCard, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        const raw = node.nodeValue || "";
-        if (/ячейка\s*#\s*\d+/i.test(raw)) {
-          node.nodeValue = raw.replace(/ячейка\s*#\s*\d+\s*[·|•-]?\s*/gi, "").trim();
-        }
-      }
-    }
-
-    const obs = new MutationObserver(() => cleanDriverStatusCell());
-    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
-    setInterval(cleanDriverStatusCell, 800);
-    window.addEventListener("load", cleanDriverStatusCell);
-  })();
-  </script>
-
-<script>
-
-        function xsvcSyncButtons(isOpen) {
-      const openBtn = document.getElementById("xsvc-open-btn");
-      const closeBtn = document.getElementById("xsvc-bottom-close-btn");
-      if (openBtn) openBtn.style.setProperty("display", isOpen ? "none" : "block", "important");
-      if (closeBtn) closeBtn.style.setProperty("display", isOpen ? "block" : "none", "important");
-    }
-
-    window.xsvcOpenForm = async function() {
-      const panel = document.getElementById("xsvc-order-panel");
-      if (!panel) return;
-      panel.style.setProperty("display", "block", "important");
-      panel.dataset.xsvcOpen = "1";
-      xsvcSyncButtons(true);
-      if (typeof xsvcCatalog !== "undefined" && !xsvcCatalog.length && typeof xsvcLoadPublic === "function") {
-        await xsvcLoadPublic();
-      }
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-
-    window.xsvcCloseForm = function() {
-      const panel = document.getElementById("xsvc-order-panel");
-      if (!panel) return;
-      panel.dataset.xsvcOpen = "0";
-      panel.style.setProperty("display", "none", "important");
-      xsvcSyncButtons(false);
-    };
-
-    window.xsvcToggleForm = window.xsvcOpenForm;
-
-    setInterval(() => {
-      const panel = document.getElementById("xsvc-order-panel");
-      if (panel && panel.dataset.xsvcOpen === "1" && window.getComputedStyle(panel).display === "none") {
-        panel.style.setProperty("display", "block", "important");
-      }
-    }, 500);
-
-</script>
-
-  <script>
-  (function() {
-    function wrapAdminTables() {
-      ["orders-body", "users-body"].forEach(id => {
-        const tbody = document.getElementById(id);
-        if (!tbody) return;
-        const table = tbody.closest("table");
-        if (!table) return;
-        if (table.parentElement && !table.parentElement.classList.contains("xsvc-table-scroll")) {
-          const wrapper = document.createElement("div");
-          wrapper.className = "xsvc-table-scroll";
-          table.parentNode.insertBefore(wrapper, table);
-          wrapper.appendChild(table);
-        }
-        const rows = Array.from(tbody.querySelectorAll("tr"));
-        const wrapper = table.parentElement;
-        if (rows.length > 5 && rows[4] && wrapper) {
-          const top = tbody.getBoundingClientRect().top;
-          const bottom5 = rows[4].getBoundingClientRect().bottom;
-          const h = Math.max(210, Math.round(bottom5 - top + 12));
-          wrapper.style.maxHeight = h + "px";
-        } else if (wrapper) {
-          wrapper.style.maxHeight = "320px";
-        }
-      });
-    }
-    setInterval(wrapAdminTables, 700);
-    window.addEventListener("load", wrapAdminTables);
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    function cleanOrdersTable() {
-      const tbody = document.getElementById("orders-body");
-      if (!tbody) return;
-      tbody.querySelectorAll("tr").forEach(tr => {
-        // Убираем случайные инъекции кнопок и подписей "Место" из истории заявок на оплату
-        tr.querySelectorAll("button").forEach(btn => {
-          if (/^место$/i.test((btn.textContent || "").trim())) btn.remove();
-        });
-        tr.querySelectorAll("div, span").forEach(el => {
-          if (/^место:\s*/i.test((el.textContent || "").trim())) el.remove();
-        });
-      });
-    }
-    setInterval(cleanOrdersTable, 600);
-    window.addEventListener("load", cleanOrdersTable);
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    // 1. Рабочая функция назначения места
-    window.xsvcSetSpot = async function(userId, currentSpot) {
-      const val = prompt("Введите номер парковочного места (оставьте пустым чтобы очистить):", currentSpot || "");
+    async function xsvcSetVehicleSpot(vehicleId, currentSpot) {
+      const val = prompt('Введите номер парковочного места для этой машины (пусто — очистить):', currentSpot || '');
       if (val === null) return;
-      const r = await fetch("/api/admin/users/" + userId + "/spot", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Admin-Password": getAdminPass() },
+      const r = await fetch('/api/admin/vehicles/' + vehicleId + '/spot', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
         body: JSON.stringify({ spot: val.trim() })
       });
       if (!r.ok) {
         const err = await r.json().catch(() => ({}));
-        alert(err.detail || "Ошибка сохранения места");
+        alert(err.detail || 'Ошибка сохранения места');
         return;
       }
-      if (typeof loadAdmin === "function") loadAdmin();
-    };
+      loadAdmin();
+    }
 
-    // 2. Убираем дублирующие кнопки "Место" и старые подписи "Место: N" из #users-body
-    function cleanDuplicateSpotButtons() {
-      const tbody = document.getElementById("users-body");
-      if (!tbody) return;
-      tbody.querySelectorAll("tr").forEach(tr => {
-        // Удаляем любые кнопки "Место" вне .adm-actions (это старый инъектор)
-        tr.querySelectorAll("button").forEach(btn => {
-          if (/^место$/i.test((btn.textContent || "").trim()) && !btn.classList.contains("adm-btn-spot")) {
-            btn.remove();
-          }
-        });
-        // Удаляем дублирующую текстовую строку "Место: N" если уже есть .adm-spot-tag
-        if (tr.querySelector(".adm-spot-tag")) {
-          tr.querySelectorAll("div, span").forEach(el => {
-            if (!el.classList.contains("adm-spot-tag") && /^место:\s*/i.test((el.textContent || "").trim())) {
-              el.remove();
-            }
-          });
-        }
+    async function xsvcSetSpot(userId, currentSpot) {
+      const val = prompt('Введите номер парковочного места (оставьте пустым чтобы очистить):', currentSpot || '');
+      if (val === null) return;
+      const r = await fetch('/api/admin/users/' + userId + '/spot', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
+        body: JSON.stringify({ spot: val.trim() })
       });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        alert(err.detail || 'Ошибка сохранения места');
+        return;
+      }
+      loadAdmin();
     }
 
-    // 3. Карточка управления доп. услугами в админке
-    function ensureExtraServicesCard() {
-      if (document.getElementById("adm-xsvc-card")) return;
-      const usersBody = document.getElementById("users-body");
-      if (!usersBody) return;
-      const usersCard = usersBody.closest(".card");
-      if (!usersCard || !usersCard.parentNode) return;
-
-      const card = document.createElement("div");
-      card.className = "card";
-      card.id = "adm-xsvc-card";
-      card.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-          <h2 style="margin:0;">Дополнительные услуги</h2>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <input id="adm-xsvc-name" placeholder="Название (напр. Мойка кузова)" style="flex:2;min-width:180px;">
-          <input id="adm-xsvc-price" type="number" placeholder="Цена ₽" style="flex:1;min-width:100px;">
-          <button class="adm-btn adm-btn-ok" style="height:38px;padding:0 16px;" onclick="admAddExtraService()">Добавить</button>
-        </div>
-        <div id="adm-xsvc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      `;
-      usersCard.parentNode.insertBefore(card, usersCard.nextSibling);
-      admLoadExtraServices();
-    }
-
-    window.admLoadExtraServices = async function() {
-      const box = document.getElementById("adm-xsvc-list");
+    async function admLoadExtraServices() {
+      const box = document.getElementById('adm-xsvc-list');
       if (!box) return;
-      const pass = typeof getAdminPass === "function" ? getAdminPass() : "";
+      const pass = getAdminPass();
       if (!pass) return;
-      const r = await fetch("/api/admin/extra-services", { headers: { "X-Admin-Password": pass } });
+      const r = await fetch('/api/admin/extra-services', { headers: { 'X-Admin-Password': pass } });
       if (!r.ok) return;
       const items = await r.json();
       if (!items.length) {
@@ -2644,50 +2699,345 @@
         return;
       }
       box.innerHTML = items.map(x => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);">
-          <div><b>${x.name}</b> <span style="color:#7dd3fc;margin-left:8px;">${x.price} ₽</span></div>
-          <button class="adm-btn adm-btn-del" title="Удалить" onclick="admDelExtraService(${x.id})">×</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--card-elev);border:1px solid var(--border);">
+          <input class="inline-inp" id="xsvc-name-${x.id}" value="${(x.name || '').replace(/"/g, '&quot;')}" style="flex:2;min-width:180px;">
+          <input class="inline-inp" id="xsvc-price-${x.id}" type="number" inputmode="numeric" value="${x.price}" style="width:100px;">
+          <div class="adm-actions">
+            <button class="adm-btn adm-btn-ok" onclick="admSaveExtraService(${x.id})">Сохранить</button>
+            <button class="adm-btn adm-btn-del" title="Удалить" onclick="admDelExtraService(${x.id})">×</button>
+          </div>
         </div>
-      `).join("");
-    };
+      `).join('');
+    }
 
-    window.admAddExtraService = async function() {
-      const nameEl = document.getElementById("adm-xsvc-name");
-      const priceEl = document.getElementById("adm-xsvc-price");
-      const name = (nameEl.value || "").trim();
-      const price = parseInt(priceEl.value || "0", 10);
-      if (!name) return alert("Введите название услуги");
-      const r = await fetch("/api/admin/extra-services", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Admin-Password": getAdminPass() },
+    async function admSaveExtraService(id) {
+      const name = (document.getElementById('xsvc-name-' + id).value || '').trim();
+      const price = parseInt(document.getElementById('xsvc-price-' + id).value || '0', 10);
+      if (!name) return alert('Введите название услуги');
+      const r = await fetch('/api/admin/extra-services/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
+        body: JSON.stringify({ name, price: isNaN(price) ? 0 : price, is_active: true })
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        return alert(err.detail || 'Ошибка сохранения услуги');
+      }
+      await admLoadExtraServices();
+      await xsvcLoadPublic();
+    }
+
+    async function admAddExtraService() {
+      const nameEl = document.getElementById('adm-xsvc-name');
+      const priceEl = document.getElementById('adm-xsvc-price');
+      const name = (nameEl.value || '').trim();
+      const price = parseInt(priceEl.value || '0', 10);
+      if (!name) return alert('Введите название услуги');
+      const r = await fetch('/api/admin/extra-services', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
         body: JSON.stringify({ name, price: isNaN(price) ? 0 : price })
       });
-      if (!r.ok) return alert("Ошибка добавления услуги");
-      nameEl.value = "";
-      priceEl.value = "";
-      admLoadExtraServices();
-    };
+      if (!r.ok) return alert('Ошибка добавления услуги');
+      nameEl.value = '';
+      priceEl.value = '';
+      await admLoadExtraServices();
+      await xsvcLoadPublic();
+    }
 
-    window.admDelExtraService = async function(id) {
-      if (!confirm("Удалить услугу?")) return;
-      await fetch("/api/admin/extra-services/" + id, {
-        method: "DELETE",
-        headers: { "X-Admin-Password": getAdminPass() }
+
+    async function admLoadOverstay() {
+      const tbody = document.getElementById('overstay-body');
+      if (!tbody) return;
+      const r = await fetch('/api/admin/overstay', { headers: { 'X-Admin-Password': getAdminPass() } });
+      if (!r.ok) return;
+      const items = await r.json();
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Просроченных машин в очереди нет</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(x => {
+        const stHtml = x.status === 'debt'
+          ? `<span class="pill st-error">Долг: ${x.debt_days} дн. (${x.debt_amount} ₽)</span>`
+          : `<span class="pill st-pending">Ждёт проверки</span>`;
+        const stayBtn = x.status === 'check'
+          ? `<button class="adm-btn adm-btn-warn" onclick="admOverstayAction(${x.vehicle_id}, 'stay')">Машина стоит</button>`
+          : '';
+        return `<tr>
+          <td><b>+${x.phone}</b><br><span class="adm-meta">${x.plate}</span></td>
+          <td>${x.spot}</td>
+          <td><span style="color:var(--muted)">${x.valid_until}</span></td>
+          <td>${stHtml}</td>
+          <td style="white-space:nowrap;">
+            <div class="adm-actions">
+              ${stayBtn}
+              <button class="adm-btn adm-btn-ok" onclick="admOverstayAction(${x.vehicle_id}, 'left')">Уехал</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function admOverstayAction(vehicleId, action) {
+      await fetch(`/api/admin/overstay/${vehicleId}/${action}`, {
+        method: 'POST',
+        headers: { 'X-Admin-Password': getAdminPass() }
       });
-      admLoadExtraServices();
-    };
+      loadAdmin();
+    }
 
-    setInterval(() => {
-      cleanDuplicateSpotButtons();
-      ensureExtraServicesCard();
-    }, 600);
-    window.addEventListener("load", () => {
-      cleanDuplicateSpotButtons();
-      ensureExtraServicesCard();
+    async function admLoadServiceOrders() {
+      const tbody = document.getElementById('service-orders-body');
+      if (!tbody) return;
+      const r = await fetch('/api/admin/service-orders', { headers: { 'X-Admin-Password': getAdminPass() } });
+      if (!r.ok) return;
+      const items = await r.json();
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">Заказов доп. услуг пока нет</td></tr>';
+        return;
+      }
+      const stLabels = { pending: 'ожидает', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена' };
+      tbody.innerHTML = items.map(o => `<tr>
+        <td>${o.id}</td>
+        <td><span style="color:var(--muted)">${o.created_at}</span></td>
+        <td><b>+${o.phone}</b><br><span style="color:var(--adm-spot-tx);font-size:12px;">Место: ${o.spot}</span></td>
+        <td>${o.service_name}${o.comment ? `<br><span style="color:var(--muted);font-size:11px;">${o.comment}</span>` : ''}</td>
+        <td><b>${o.amount} ₽</b></td>
+        <td><span class="pill st-${o.status}">${stLabels[o.status] || o.status}</span></td>
+        <td style="white-space:nowrap;">${(o.status === 'pending' || o.status === 'paid_by_user') ? `
+          <div class="adm-actions">
+            <button class="adm-btn adm-btn-ok" onclick="confirmServiceOrder(${o.id})">Ок</button>
+            <button class="adm-btn adm-btn-del" title="Отклонить" onclick="rejectServiceOrder(${o.id})">×</button>
+          </div>
+        ` : ''}</td>
+      </tr>`).join('');
+    }
+
+    async function confirmServiceOrder(id) {
+      await fetch(`/api/admin/service-orders/${id}/confirm`, { method: 'POST', headers: { 'X-Admin-Password': getAdminPass() } });
+      loadAdmin();
+    }
+
+    async function rejectServiceOrder(id) {
+      await fetch(`/api/admin/service-orders/${id}/reject`, { method: 'POST', headers: { 'X-Admin-Password': getAdminPass() } });
+      loadAdmin();
+    }
+
+    async function admDelExtraService(id) {
+      if (!confirm('Удалить услугу?')) return;
+      await fetch('/api/admin/extra-services/' + id, {
+        method: 'DELETE',
+        headers: { 'X-Admin-Password': getAdminPass() }
+      });
+      await admLoadExtraServices();
+      await xsvcLoadPublic();
+    }
+
+    
+    let contractUnlocked = false;
+    let contractTimerSec = 10;
+    let contractScrolledBottom = false;
+    let contractIntervalId = null;
+
+    function checkContractScrolledBottom() {
+      const el = document.getElementById('contract-text');
+      if (!el) return true;
+      if (el.scrollHeight <= el.clientHeight + 6) return true;
+      return el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+    }
+
+    function updateContractAcceptBtn() {
+      const btn = document.getElementById('contract-accept-btn');
+      const st = document.getElementById('contract-read-status');
+      if (!btn || !st) return;
+      contractScrolledBottom = contractScrolledBottom || checkContractScrolledBottom();
+      const canAccept = contractTimerSec <= 0 && contractScrolledBottom;
+      if (canAccept) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.textContent = 'Принять условия';
+        st.textContent = 'Договор прочитан — можно принять условия';
+        st.style.color = 'var(--ok)';
+      } else {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+        btn.textContent = contractTimerSec > 0 ? `Принять условия (${contractTimerSec}с)` : 'Пролистайте до конца';
+        if (!contractScrolledBottom && contractTimerSec <= 0) {
+          st.textContent = 'Пролистайте текст договора до самого конца';
+        } else if (contractScrolledBottom && contractTimerSec > 0) {
+          st.textContent = `Осталось подождать: ${contractTimerSec} сек`;
+        } else {
+          st.textContent = `Пролистайте до конца и подождите ${contractTimerSec} сек`;
+        }
+        st.style.color = 'var(--muted)';
+      }
+    }
+
+    function checkContractReadState() {
+      if (checkContractScrolledBottom()) contractScrolledBottom = true;
+      updateContractAcceptBtn();
+    }
+
+    function stopContractTimer() {
+      if (contractIntervalId) {
+        clearInterval(contractIntervalId);
+        contractIntervalId = null;
+      }
+    }
+
+    function openContractModal() {
+      const modal = document.getElementById('contract-modal');
+      const bodyEl = document.getElementById('contract-text');
+      modal.classList.remove('hidden');
+      syncModalScrollLock();
+      if (bodyEl) bodyEl.scrollTop = 0;
+      stopContractTimer();
+      contractTimerSec = 10;
+      contractScrolledBottom = false;
+      updateContractAcceptBtn();
+      setTimeout(() => {
+        if (checkContractScrolledBottom()) {
+          contractScrolledBottom = true;
+          updateContractAcceptBtn();
+        }
+      }, 60);
+      contractIntervalId = setInterval(() => {
+        if (contractTimerSec > 0) {
+          contractTimerSec -= 1;
+          updateContractAcceptBtn();
+        }
+        if (contractTimerSec <= 0 && contractScrolledBottom) {
+          stopContractTimer();
+        }
+      }, 1000);
+    }
+
+    function closeContractModal() {
+      stopContractTimer();
+      document.getElementById('contract-modal').classList.add('hidden');
+      syncModalScrollLock();
+    }
+
+    function handleAgreementCheckboxClick(ev) {
+      const cb = ev.target;
+      if (!contractUnlocked) {
+        ev.preventDefault();
+        cb.checked = false;
+        openContractModal();
+      }
+    }
+
+    function acceptContractAndClose() {
+      if (contractTimerSec > 0 || !checkContractScrolledBottom()) return;
+      contractUnlocked = true;
+      const cb = document.getElementById('reg-agree');
+      if (cb) cb.checked = true;
+      const hint = document.getElementById('agree-lock-hint');
+      if (hint) {
+        hint.textContent = 'Договор принят';
+        hint.style.color = 'var(--ok)';
+      }
+      closeContractModal();
+    }
+
+
+    function openPrivacyModal() {
+      const modal = document.getElementById('privacy-modal');
+      const bodyEl = document.getElementById('privacy-text');
+      if (bodyEl) bodyEl.scrollTop = 0;
+      if (modal) modal.classList.remove('hidden');
+      syncModalScrollLock();
+    }
+
+    function closePrivacyModal() {
+      const modal = document.getElementById('privacy-modal');
+      if (modal) modal.classList.add('hidden');
+      syncModalScrollLock();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeBentoPop();
+      closeHelpModal();
+      closeContractModal();
+      closePrivacyModal();
     });
-  })();
-  </script>
 
+    function toggleExtraDocSettings() {
+      const box = document.getElementById('extra-doc-settings');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function initRoute() {
+      const isAdmin = window.location.pathname === '/admin' || window.location.hash === '#admin';
+      if (isAdmin) {
+        document.getElementById('tab-client').classList.add('hidden');
+        document.getElementById('tab-admin').classList.remove('hidden');
+        const back = document.getElementById('admin-back-link');
+        if (back) back.classList.remove('hidden');
+        if (localStorage.getItem('adm_pass')) {
+          loadAdmin();
+        }
+      }
+    }
+    initRoute();
+    window.addEventListener('hashchange', initRoute);
+
+    loadTariffs();
+    loadFreeSpots();
+    xsvcLoadPublic();
+    syncSbpFieldsVisibility();
+  </script>
+  <div id="contract-modal" class="modal-bg hidden" onclick="if(event.target===this) closeContractModal()">
+    <div class="modal-card wide">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
+        <h2>Договор аренды (публичная оферта)</h2>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeContractModal()">×</button>
+      </div>
+      <div class="contract-body" id="contract-text" onscroll="checkContractReadState()">1. Общие положения
+Настоящий документ является публичной офертой и определяет порядок предоставления доступа на парковку и размещения транспортного средства (ТС) Пользователя на условиях выбранного тарифа.
+
+2. Предмет договора
+Исполнитель предоставляет Пользователю право проезда через шлагбаум (по номеру телефона) и размещения ТС на территории парковки в пределах оплаченного периода, а Пользователь обязуется оплатить услуги и соблюдать правила парковки.
+
+3. Порядок оформления и оплаты
+Оформление заявки производится через сайт или Telegram-бота с указанием номера телефона и государственного регистрационного знака ТС. Доступ активируется после подтверждения оплаты.
+
+4. Права и обязанности сторон
+Пользователю запрещается передавать доступ третьим лицам, блокировать проезд и нарушать правила внутреннего распорядка территории. При истечении оплаченного срока доступ может быть приостановлен автоматически.
+
+5. Персональные данные и реквизиты
+Отправляя данные при оформлении пропуска, Пользователь даёт согласие на их обработку для обеспечения работы сервиса и связи по вопросам обслуживания. Актуальные реквизиты получателя платежа отображаются на этапе оплаты.</div>
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="contract-read-status" style="font-size:12px; color:var(--muted);">Пролистайте до конца и подождите 10 сек</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="contract-accept-btn" class="btn btn-sm btn-ok" disabled style="opacity:0.45; cursor:not-allowed;" onclick="acceptContractAndClose()">Принять условия (10с)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="privacy-modal" class="modal-bg hidden" onclick="if(event.target===this) closePrivacyModal()">
+    <div class="modal-card wide">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
+        <h2>Политика конфиденциальности</h2>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closePrivacyModal()">×</button>
+      </div>
+      <div class="contract-body" id="privacy-text">1. Общие положения
+Настоящая Политика конфиденциальности определяет порядок обработки и защиты персональных данных пользователей сервиса парковки в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».
+
+2. Состав обрабатываемых данных
+При оформлении пропуска и обращении в поддержку могут обрабатываться номер телефона, государственный регистрационный знак транспортного средства, марка/модель автомобиля, данные Telegram-аккаунта и сведения об оплатах.
+
+3. Цели и порядок обработки
+Данные используются исключительно для предоставления доступа через шлагбаум, учёта парковочных мест и заявок, информирования пользователя и связи по вопросам работы парковки.</div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closePrivacyModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
-
