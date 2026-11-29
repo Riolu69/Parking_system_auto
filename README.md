@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="static/lesnaya_logo.svg" alt="Логотип" width="140" />
+  <img src="static/logo.svg" alt="Лесная Парковка" width="320" />
 </p>
 
 # Parking System Auto
