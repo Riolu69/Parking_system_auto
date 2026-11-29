@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import datetime, timedelta
 from sqlalchemy import select, func
@@ -54,6 +55,7 @@ async def get_app_settings(session: AsyncSession) -> dict:
         "contract_text": data.get("contract_text", ""),
         "privacy_text": data.get("privacy_text", ""),
         "bot_admin_ids": data.get("bot_admin_ids", settings.ADMIN_TELEGRAM_IDS),
+        "cameras": parse_cameras_json(data.get("cameras_json")),
     }
 
 
@@ -621,3 +623,55 @@ async def mark_vehicle_overstay(session: AsyncSession, vehicle_id: int, action: 
         raise ValueError("Неизвестное действие")
     await session.commit()
     return v
+
+
+DEFAULT_CAMERAS = [
+    {"id": "cam1", "name": "Камера 1", "location": "Въезд и шлагбаум", "stream_url": "", "note": "PoE-камера"},
+    {"id": "cam2", "name": "Камера 2", "location": "Центральный проезд", "stream_url": "", "note": "PoE-камера"},
+    {"id": "cam3", "name": "Камера 3", "location": "Дальний сектор", "stream_url": "", "note": "PoE-камера"},
+    {"id": "cam4", "name": "Камера 4", "location": "Выезд / периметр", "stream_url": "", "note": "PoE-камера"},
+]
+
+def parse_cameras_json(raw: str | None) -> list[dict]:
+    if not raw or not str(raw).strip():
+        return [dict(c) for c in DEFAULT_CAMERAS]
+    try:
+        data = json.loads(raw)
+        if not isinstance(data, list):
+            return [dict(c) for c in DEFAULT_CAMERAS]
+        out = []
+        for idx, item in enumerate(data, start=1):
+            if not isinstance(item, dict):
+                continue
+            out.append({
+                "id": str(item.get("id") or f"cam{idx}"),
+                "name": str(item.get("name") or f"Камера {idx}").strip(),
+                "location": str(item.get("location") or "Территория парковки").strip(),
+                "stream_url": str(item.get("stream_url") or "").strip(),
+                "note": str(item.get("note") or "").strip(),
+            })
+        return out or [dict(c) for c in DEFAULT_CAMERAS]
+    except Exception:
+        return [dict(c) for c in DEFAULT_CAMERAS]
+
+
+async def has_active_parking_access(session: AsyncSession, user: User | None) -> bool:
+    if not user:
+        return False
+    if getattr(user, "is_admin", False):
+        return True
+    now = datetime.now()
+    slot = getattr(user, "slot", None)
+    if slot is None:
+        s_res = await session.execute(select(RtuSlot).where(RtuSlot.user_id == user.id))
+        slot = s_res.scalar_one_or_none()
+    if slot and slot.status != "free" and (slot.valid_until is None or slot.valid_until > now):
+        return True
+    vehicles = getattr(user, "vehicles", None)
+    if vehicles is None:
+        v_res = await session.execute(select(Vehicle).where(Vehicle.user_id == user.id))
+        vehicles = v_res.scalars().all()
+    for v in vehicles:
+        if v.valid_until and v.valid_until > now:
+            return True
+    return False

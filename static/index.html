@@ -207,8 +207,7 @@
     }
     .chk-lbl:has(input:checked) {
       background: var(--accent); border-color: transparent; color: #ffffff;
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.3);
-    }
+      }
 
     /* Превью госномера */
     .plate-preview {
@@ -1024,7 +1023,9 @@
               <input id="chk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" oninput="formatPhoneInput(this)" />
             </div>
             <button type="button" class="btn btn-primary" onclick="checkStatus(this)">Показать статус</button>
+            <button type="button" class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="openCctvModal()">Видеонаблюдение</button>
             <div id="chk-result"></div>
+            <div id="cctv-status-box" class="status-box hidden" style="margin-top:12px;"></div>
           </div>
 
           <div class="card">
@@ -1181,6 +1182,13 @@
             </div>
           </div>
 
+          <div id="adm-cameras-editor" style="padding-top:14px;border-top:1px solid var(--border);margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <label style="margin:0;font-size:12px;color:var(--muted);">Камеры видеонаблюдения (точки установки и ссылки на поток)</label>
+              <button type="button" class="adm-btn adm-btn-spot" onclick="addCameraRow()">+ Добавить камеру</button>
+            </div>
+            <div id="adm-cameras-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
           <div style="margin-bottom:14px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <label style="margin:0;font-size:12px;color:var(--muted);">Администраторы бота (Telegram ID)</label>
@@ -1384,6 +1392,17 @@
   </main>
 
 
+  
+  <div id="cctv-modal" class="modal-bg hidden" onclick="if(event.target===this) closeCctvModal()">
+    <div class="modal-card wide" style="max-width:760px;">
+      <div class="card-head" style="flex-wrap:nowrap;align-items:center;">
+        <h2>Видеонаблюдение</h2>
+        <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeCctvModal()">×</button>
+      </div>
+      <div id="cctv-modal-body" class="contract-body" style="white-space:normal;"></div>
+    </div>
+  </div>
+
   <div id="help-modal" class="modal-bg hidden" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-card">
       <div class="card-head" style="flex-wrap:nowrap;">
@@ -1561,6 +1580,80 @@
       flushFeat();
       flushInfo();
       container.innerHTML = blocks.join('');
+    }
+
+    
+    const DEFAULT_CCTV_STUBS = [
+      { id: "cam1", name: "Камера 1", location: "Въезд и шлагбаум", stream_url: "" },
+      { id: "cam2", name: "Камера 2", location: "Центральный проезд", stream_url: "" },
+      { id: "cam3", name: "Камера 3", location: "Дальний сектор", stream_url: "" },
+      { id: "cam4", name: "Камера 4", location: "Выезд / периметр", stream_url: "" }
+    ];
+
+    function addCameraRow(cam = {}) {
+      const box = document.getElementById("adm-cameras-list");
+      if (!box) return;
+      const row = document.createElement("div");
+      row.className = "cctv-adm-row";
+      row.style.cssText = "display:grid;grid-template-columns:1fr 1.2fr 1.5fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card-elev);border:1px solid var(--border);";
+      row.innerHTML = `
+        <input class="inline-inp cam-name" placeholder="Название (Камера 1)" value="${escapeHtml(cam.name || "")}" />
+        <input class="inline-inp cam-loc" placeholder="Где стоит (Въезд / шлагбаум)" value="${escapeHtml(cam.location || "")}" />
+        <input class="inline-inp cam-url" placeholder="Ссылка на поток (пока пусто — заглушка)" value="${escapeHtml(cam.stream_url || "")}" />
+        <button type="button" class="adm-btn adm-btn-del" title="Удалить камеру" onclick="this.parentElement.remove()">×</button>
+      `;
+      box.appendChild(row);
+    }
+
+    function renderCamerasEditor(cams) {
+      const box = document.getElementById("adm-cameras-list");
+      if (!box) return;
+      box.innerHTML = "";
+      const list = (Array.isArray(cams) && cams.length) ? cams : DEFAULT_CCTV_STUBS;
+      list.forEach(c => addCameraRow(c));
+    }
+
+    function collectCamerasJson() {
+      const rows = Array.from(document.querySelectorAll("#adm-cameras-list .cctv-adm-row"));
+      const items = rows.map((r, i) => ({
+        id: "cam" + (i + 1),
+        name: (r.querySelector(".cam-name")?.value || ("Камера " + (i + 1))).trim(),
+        location: (r.querySelector(".cam-loc")?.value || "Территория парковки").trim(),
+        stream_url: (r.querySelector(".cam-url")?.value || "").trim()
+      }));
+      return JSON.stringify(items);
+    }
+
+    async function loadUserCamerasBox(phone, hasActiveSlot) {
+      const box = document.getElementById("cctv-status-box");
+      if (!box) return;
+      if (!hasActiveSlot) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div style="font-weight:600;margin-bottom:4px;">Видеонаблюдение</div><div style="color:var(--muted);">Доступно только для пользователей с активным оплаченным тарифом.</div>`;
+        return;
+      }
+      try {
+        const r = await fetch("/api/cameras?phone=" + encodeURIComponent(phone));
+        if (!r.ok) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div style="font-weight:600;margin-bottom:4px;">Видеонаблюдение</div><div style="color:var(--muted);">Видеонаблюдение откроется после активации доступа.</div>`;
+          return;
+        }
+        const d = await r.json();
+        const cams = d.cameras || [];
+        const listHtml = cams.map(c => {
+          const url = (c.stream_url || "").trim();
+          const statusLine = url
+            ? `<a class="btn btn-sm btn-ok" style="margin-top:6px;" href="${escapeHtml(url)}" target="_blank" rel="noopener">Открыть поток</a>`
+            : `<div style="font-size:12px;color:var(--warn);margin-top:4px;">Заглушка: камера смонтирована, ссылка на поток настраивается в админке</div>`;
+          return `<div style="padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);margin-top:8px;">
+            <div style="font-weight:600;">${escapeHtml(c.name)} · <span style="color:var(--muted);font-weight:500;">${escapeHtml(c.location)}</span></div>
+            ${statusLine}
+          </div>`;
+        }).join("");
+        box.classList.remove("hidden");
+        box.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">Видеонаблюдение — расположение камер</div>${listHtml}`;
+      } catch (e) {}
     }
 
     async function loadFreeSpots() {
@@ -1926,6 +2019,7 @@
       const cfg = await cfgRes.json();
       document.getElementById('set-sbp-phone').value = cfg.sbp_phone;
       renderBotAdminCells(cfg.bot_admin_ids ?? cfg.admin_ids ?? '');
+      renderCamerasEditor(cfg.cameras);
       document.getElementById('set-sbp-bank').value = cfg.sbp_bank;
       document.getElementById('set-sbp-rec').value = cfg.sbp_recipient;
       document.getElementById('set-gate-phone').value = cfg.gate_phone;
@@ -2131,6 +2225,7 @@
         body: JSON.stringify({
           sbp_phone: document.getElementById('set-sbp-phone').value,
           bot_admin_ids: collectBotAdminIds(),
+          cameras_json: collectCamerasJson(),
           sbp_bank: document.getElementById('set-sbp-bank').value,
           sbp_recipient: document.getElementById('set-sbp-rec').value,
           gate_phone: document.getElementById('set-gate-phone').value,
@@ -2296,6 +2391,78 @@
       document.getElementById('help-modal').classList.remove('hidden');
       syncModalScrollLock();
     }
+    
+function renderCameraPlayerHtml(cam) {
+      const url = (cam.stream_url || "").trim();
+      const title = `${escapeHtml(cam.name || "Камера")} — <span style="color:var(--muted);font-weight:500;">${escapeHtml(cam.location || "Территория парковки")}</span>`;
+      if (!url) {
+        return `<div style="padding:12px;border-radius:14px;background:var(--card-elev);border:1px solid var(--border);margin-bottom:10px;">
+          <div style="font-weight:700;">${title}</div>
+          <div style="font-size:12px;color:var(--warn);margin-top:6px;">Заглушка: камера смонтирована, видеопоток ещё не добавлен в админке.</div>
+        </div>`;
+      }
+      if (url.includes("rtsp.me/embed/")) {
+        return `<div style="padding:12px;border-radius:14px;background:var(--card-elev);border:1px solid var(--border);margin-bottom:12px;">
+          <div style="font-weight:700;margin-bottom:8px;">${title}</div>
+          <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;">
+            <iframe src="${escapeHtml(url)}" style="width:100%;height:100%;border:0;" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          </div>
+        </div>`;
+      }
+      return `<div style="padding:12px;border-radius:14px;background:var(--card-elev);border:1px solid var(--border);margin-bottom:10px;">
+        <div style="font-weight:700;">${title}</div>
+        <div style="margin-top:6px;"><a class="btn btn-sm btn-ok" href="${escapeHtml(url)}" target="_blank" rel="noopener">Открыть поток</a></div>
+      </div>`;
+    }
+
+    function closeCctvModal() {
+      const m = document.getElementById("cctv-modal");
+      if (m) m.classList.add("hidden");
+      if (typeof syncModalScrollLock === "function") syncModalScrollLock();
+    }
+
+    async function openCctvModal() {
+      const m = document.getElementById("cctv-modal");
+      const body = document.getElementById("cctv-modal-body");
+      if (!m || !body) return;
+      m.classList.remove("hidden");
+      if (typeof syncModalScrollLock === "function") syncModalScrollLock();
+
+      const phone = (document.getElementById("chk-phone")?.value || document.getElementById("reg-phone")?.value || "").trim();
+      if (!phone) {
+        body.innerHTML = `<div class="msg warn">Укажите ваш номер телефона в поле «Проверить мой статус», чтобы проверить активный доступ и открыть камеры.</div>`;
+        return;
+      }
+
+      body.innerHTML = `<div style="color:var(--muted);">Проверяем оплаченный доступ и загружаем камеры...</div>`;
+      try {
+        const stRes = await fetch("/api/status/" + encodeURIComponent(phone));
+        if (!stRes.ok) {
+          body.innerHTML = `<div class="msg err">Номер не найден в базе. Оформите доступ на парковку.</div>`;
+          return;
+        }
+        const st = await stRes.json();
+        const hasActive = !!(st.slot && st.slot.status === "active");
+        if (!hasActive) {
+          body.innerHTML = `<div class="msg warn">Видеонаблюдение доступно только при активном оплаченном доступе к парковке.</div>`;
+          return;
+        }
+        const camRes = await fetch("/api/cameras?phone=" + encodeURIComponent(phone));
+        if (!camRes.ok) {
+          const errD = await camRes.json().catch(() => ({}));
+          body.innerHTML = `<div class="msg err">${escapeHtml(errD.detail || "Нет доступа к камерам")}</div>`;
+          return;
+        }
+        const camData = await camRes.json();
+        const cams = camData.cameras || [];
+        body.innerHTML = cams.length
+          ? cams.map(renderCameraPlayerHtml).join("")
+          : `<div style="color:var(--muted);">Список камер пуст.</div>`;
+      } catch (e) {
+        body.innerHTML = `<div class="msg err">Ошибка загрузки камер.</div>`;
+      }
+    }
+
     function closeHelpModal() {
       document.getElementById('help-modal').classList.add('hidden');
       syncModalScrollLock();

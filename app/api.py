@@ -1,3 +1,5 @@
+import re
+from pathlib import Path
 import html
 from app.payments import create_payment_for_order
 import secrets
@@ -22,6 +24,7 @@ from app.database import (
     init_db, async_session, User, Vehicle, SmsQueue, Tariff, Order, PromoCode, RtuSlot, ExtraService, ServiceOrder
 )
 from app.services import (
+    has_active_parking_access,
     normalize_phone, normalize_plate, register_user_and_car, create_order, confirm_order, reject_order,
     grant_access_days, revoke_access, get_next_sms_task, report_sms_task,
     validate_promo_code, parse_tariff_ids, get_app_settings, set_app_settings,
@@ -171,6 +174,7 @@ class SettingsReq(BaseModel):
     contract_text: str = ""
     privacy_text: str = ""
     bot_admin_ids: str | None = None
+    cameras_json: str | None = None
 
 
 class TariffCreateReq(BaseModel):
@@ -442,6 +446,27 @@ async def api_gate_vcf():
         headers={"Content-Disposition": 'attachment; filename="gate_parking.vcf"'},
     )
 
+
+
+@app.get("/api/cameras")
+async def api_cameras(phone: str | None = None, telegram_id: int | None = None):
+    async with async_session() as session:
+        user = None
+        if telegram_id is not None:
+            res = await session.execute(
+                select(User).options(selectinload(User.vehicles), selectinload(User.slot)).where(User.telegram_id == telegram_id)
+            )
+            user = res.scalar_one_or_none()
+        elif phone:
+            norm = normalize_phone(phone)
+            res = await session.execute(
+                select(User).options(selectinload(User.vehicles), selectinload(User.slot)).where(User.phone == norm)
+            )
+            user = res.scalar_one_or_none()
+        if not await has_active_parking_access(session, user):
+            raise HTTPException(status_code=403, detail="Видеонаблюдение доступно только при активном оплаченном доступе.")
+        cfg = await get_app_settings(session)
+        return {"ok": True, "cameras": cfg.get("cameras", [])}
 
 @app.get("/api/tariffs")
 async def api_tariffs():

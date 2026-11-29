@@ -18,7 +18,7 @@ from app.database import async_session, User, Tariff, Order, RtuSlot
 from app.services import (
     register_user_and_car, create_order, validate_promo_code, parse_tariff_ids,
     get_app_settings, mark_order_paid_by_user, confirm_order, reject_order,
-    queue_open_gate, get_finance_stats, mark_vehicle_overstay
+    queue_open_gate, get_finance_stats, mark_vehicle_overstay, has_active_parking_access
 )
 
 bot = Bot(token=settings.BOT_TOKEN, session=(AiohttpSession(proxy=settings.BOT_PROXY) if settings.BOT_PROXY else None))
@@ -27,7 +27,7 @@ logger = logging.getLogger("uvicorn")
 
 MENU_BUTTONS = {
     "Мой статус", "Выбрать тариф / Оплатить", "Ввести промокод",
-    "Добавить машину", "Помощь", "Открыть личный кабинет"
+    "Добавить машину", "Видеонаблюдение", "Помощь", "Открыть личный кабинет"
 }
 
 STATUS_LABELS = {
@@ -61,7 +61,7 @@ def kb_contact():
 def kb_main():
     rows = [
         [KeyboardButton(text="Мой статус"), KeyboardButton(text="Выбрать тариф / Оплатить")],
-        [KeyboardButton(text="Ввести промокод"), KeyboardButton(text="Добавить машину")],
+        [KeyboardButton(text="Ввести промокод"), KeyboardButton(text="Добавить машину"), KeyboardButton(text="Видеонаблюдение")],
         [KeyboardButton(text="Помощь")],
     ]
     if settings.WEBAPP_URL.startswith("https://"):
@@ -617,6 +617,48 @@ async def notify_admins_support(text: str, user_tg_id: int | None = None, phone:
         except Exception as e:
             logger.error(f"Ошибка отправки обращения админу {aid}: {e}")
 
+
+
+@dp.message(F.text == "Видеонаблюдение")
+async def cctv_menu(message: Message):
+    async with async_session() as session:
+        res = await session.execute(
+            select(User)
+            .options(selectinload(User.vehicles), selectinload(User.slot))
+            .where(User.telegram_id == message.from_user.id)
+        )
+        user = res.scalar_one_or_none()
+        if not await has_active_parking_access(session, user):
+            await message.answer(
+                "Видеонаблюдение доступно только при активном оплаченном доступе к парковке.\n"
+                "Нажмите «Выбрать тариф / Оплатить», чтобы оформить доступ.",
+                reply_markup=kb_main(),
+            )
+            return
+        cfg = await get_app_settings(session)
+
+    cams = cfg.get("cameras") or []
+    if not cams:
+        await message.answer("Список камер пока не настроен в админке.", reply_markup=kb_main())
+        return
+
+    lines = ["📹 <b>Видеонаблюдение — точки установки камер:</b>\n"]
+    buttons = []
+    for idx, c in enumerate(cams, start=1):
+        name = c.get("name") or f"Камера {idx}"
+        loc = c.get("location") or "Территория парковки"
+        url = (c.get("stream_url") or "").strip()
+        if url:
+            lines.append(f"• <b>{name}</b> — {loc}\n  Поток: {url}")
+            if url.startswith(("http://", "https://")):
+                buttons.append([InlineKeyboardButton(text=f"▶ {name} ({loc})", url=url)])
+        else:
+            lines.append(f"• <b>{name}</b> — {loc}\n  <i>Заглушка: видеопоток подключается (настраивается в админке)</i>")
+
+    if getattr(settings, "WEBAPP_URL", "").startswith("https://"):
+        buttons.append([InlineKeyboardButton(text="🖥 Открыть плеер в кабинете", web_app=WebAppInfo(url=settings.WEBAPP_URL))])
+    kb = InlineKeyboardMarkup(inline_keyboard=buttons) if buttons else None
+    await message.answer("\n".join(lines), reply_markup=kb, parse_mode="HTML")
 
 @dp.message(F.text == "Помощь")
 async def help_start(message: Message, state: FSMContext):
