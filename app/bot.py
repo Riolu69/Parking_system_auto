@@ -649,7 +649,7 @@ async def cctv_menu(message: Message):
         loc = c.get("location") or "Территория парковки"
         url = (c.get("stream_url") or "").strip()
         if url:
-            lines.append(f"• <b>{name}</b> — {loc}\n  Поток: {url}")
+            lines.append(f"• <b>{name}</b> — {loc}")
             if url.startswith(("http://", "https://")):
                 buttons.append([InlineKeyboardButton(text=f"▶ {name} ({loc})", url=url)])
         else:
