@@ -106,7 +106,7 @@
     .grid-2 { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Bento-статистика */
+    /* Статистика */
     .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .stat-tile {
       background: var(--card); border: 1px solid var(--border); border-radius: 24px;
@@ -131,7 +131,7 @@
     .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 540px) { .fields-row { grid-template-columns: 1fr; } }
 
-    /* Поля ввода, селекты и даты в стиле Apple */
+    /* Поля ввода */
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     input, textarea, select {
@@ -173,7 +173,7 @@
       opacity: 1; background: var(--accent-soft);
     }
 
-    /* iOS-тумблеры для чекбоксов в таблицах (Вкл/Выкл) */
+    /* Переключатели в таблицах */
     td > input[type="checkbox"] {
       appearance: none; -webkit-appearance: none;
       width: 38px !important; height: 22px !important; padding: 0 !important;
@@ -192,7 +192,7 @@
     td > input[type="checkbox"]:checked::after { transform: translateX(16px); }
     td > input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 4px var(--accent-soft); }
 
-    /* Интерактивные чипы-пилюли для выбора тарифов в промокодах */
+    /* Выбор тарифов в промокодах */
     .chk-wrap { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; align-items: center; }
     .chk-lbl {
       display: inline-flex; align-items: center; gap: 5px; position: relative;
@@ -227,7 +227,7 @@
     .promo-row input { flex: 1; text-transform: uppercase; }
     .promo-row button { flex-shrink: 0; }
 
-    /* Карточки тарифов у клиента */
+    /* Тарифы */
     .tariff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
     @media (max-width: 540px) { .tariff-grid { grid-template-columns: 1fr; } }
     .tariff-card {
@@ -289,7 +289,7 @@
     }
     .hidden { display: none !important; }
 
-    /* Модальные окна с пружинной анимацией */
+    /* Модальные окна */
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.94) translateY(12px); } to { opacity: 1; transform: none; } }
     .modal-bg {
@@ -405,7 +405,7 @@
       .card { box-shadow: none; border: none; }
     }
 
-    /* Кастомные Apple Bento Select и Datepicker */
+    /* Выпадающие списки и выбор даты */
     .b-native-hidden { display: none !important; }
     .b-trigger {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -467,43 +467,7 @@
       padding: 5px 10px; border-radius: 99px; cursor: pointer; transition: background 0.15s;
     }
     .b-cal-act:hover { background: var(--accent-soft); }
-
-
-  
-  
-  
-    /* Статичный хвойно-зелёный фон в стиле «Лесной Парковки» */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(27, 77, 42, 0.26), transparent 48%),
-        radial-gradient(circle at 88% 12%, rgba(52, 184, 104, 0.20), transparent 46%),
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(31, 107, 59, 0.16), transparent 65%),
-        repeating-linear-gradient(135deg, rgba(27, 77, 42, 0.045) 0px, rgba(27, 77, 42, 0.045) 1px, transparent 1px, transparent 18px),
-        radial-gradient(rgba(27, 77, 42, 0.14) 1.2px, transparent 1.2px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.18) 100%);
-    }
-    @media (prefers-color-scheme: dark) {
-      body::before {
-        background:
-          radial-gradient(circle at 14% 0%, rgba(34, 128, 68, 0.42), transparent 50%),
-          radial-gradient(circle at 88% 14%, rgba(20, 83, 45, 0.36), transparent 48%),
-          radial-gradient(ellipse 85% 55% at 50% -8%, rgba(52, 184, 104, 0.18), transparent 65%),
-          repeating-linear-gradient(135deg, rgba(52, 184, 104, 0.045) 0px, rgba(52, 184, 104, 0.045) 1px, transparent 1px, transparent 18px),
-          radial-gradient(rgba(134, 239, 172, 0.11) 1.2px, transparent 1.2px);
-        background-size: 100% 100%, 100% 100%, 100% 100%, auto, 24px 24px;
-      }
-    }
-
-
-
-    /* === ADMIN TABLES & SCROLL === */
+/* Таблицы администратора */
     .xsvc-table-scroll {
       max-height: 330px;
       overflow-y: auto;
@@ -590,7 +554,7 @@
       margin-top: 3px;
     }
   
-    /* === Hero Redesign === */
+    /* Главный блок */
     .hero-pro {
       background: var(--card);
       border: 1px solid var(--border);
@@ -864,7 +828,7 @@
       transition: background-color 5000s ease-in-out 0s;
     }
 
-    /* === TYPOGRAPHY & BALANCE === */
+    /* Типографика */
     .hero-pro-copy h1,
     .desc-lead,
     .desc-subhead,
@@ -945,7 +909,89 @@
         padding-right: 4px !important;
       }
     }
-</style>
+
+    /* Общие правила оформления */
+    :root {
+      --bg: #f3f5f2;
+      --surface: rgba(255,255,255,.94);
+      --card: #fff;
+      --card-elev: #f6f7f5;
+      --text: #202722;
+      --muted: #68736b;
+      --border: #e2e7e2;
+      --border-strong: #cbd4cc;
+      --accent: #1f6b3b;
+      --accent-hover: #17522d;
+      --accent-soft: #e0eee3;
+      --shadow: 0 1px 3px rgba(25,40,28,.05);
+      --shadow-h: 0 5px 16px rgba(25,40,28,.09);
+      --ease: ease;
+    }
+    body { background: var(--bg); }
+    .topbar { background: rgba(255,255,255,.96); }
+    .brand-logo { border-radius: 8px; box-shadow: none; }
+    .wrap { padding-top: 24px; }
+    .hero-pro, .card, .stat-tile {
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .hero-pro { padding: 22px; }
+    .card { padding: 18px; }
+    .stat-tile { padding: 15px 17px; }
+    .stat-tile:hover, .card:hover { transform: none; box-shadow: var(--shadow-h); }
+    .stat-tile:first-child {
+      background: #1f6b3b;
+      color: #fff;
+    }
+    .btn, .adm-btn, .b-trigger, .tariff-card {
+      transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .btn { border-radius: 9px; }
+    .btn:active { transform: none; }
+    .btn-primary {
+      background: var(--accent);
+      box-shadow: none;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: none; box-shadow: none; }
+    .btn-secondary, .btn-acc { border-radius: 9px; }
+    .tariff-card { border-radius: 11px; }
+    .tariff-card:hover { transform: none; box-shadow: none; }
+    .tariff-card.selected { box-shadow: inset 0 0 0 1px var(--accent); }
+    .modal-card { border-radius: 14px; }
+    .modal-bg { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .b-popover { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.16); }
+    .pay-sheet, .status-box { border-radius: 12px; }
+    .desc-features, .desc-info, .desc-callout { border-radius: 11px; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171b18;
+        --surface: rgba(32,37,33,.97);
+        --card: #222823;
+        --card-elev: #2a312c;
+        --text: #edf1ed;
+        --muted: #a4afa6;
+        --border: #39433b;
+        --border-strong: #4a574c;
+        --accent: #3fa65b;
+        --accent-hover: #50bd6b;
+        --accent-soft: rgba(63,166,91,.20);
+        --shadow: 0 1px 3px rgba(0,0,0,.18);
+        --shadow-h: 0 5px 16px rgba(0,0,0,.24);
+      }
+      .topbar { background: rgba(32,37,33,.97); }
+      .stat-tile:first-child { background: #1b6a38; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+  </style>
 </head>
 <body>
   <div class="prog" id="prog"></div>
@@ -1521,6 +1567,16 @@
         .replace(/'/g, '&#39;');
     }
 
+    function safeHttpUrl(value) {
+      if (!value) return '';
+      try {
+        const url = new URL(String(value), window.location.origin);
+        return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
     function fixOrphans(str) {
       return String(str)
         .replace(/(^|[\s(«"])(в|во|с|со|к|ко|у|о|об|и|а|но|на|по|от|до|за|из|не|ни|для|без|при|под|над|про|или|д\.)\s+/giu, "$1$2\u00A0")
@@ -1648,7 +1704,7 @@
             descCard.classList.add('hidden');
           }
         }
-      } catch (e) {}
+      } catch (e) { console.error('Не удалось загрузить настройки парковки:', e); }
     }
 
     async function loadTariffs() {
@@ -1666,7 +1722,7 @@
         const priceHtml = disc ? `<span class="t-old">${t.price} ₽</span>${finalPrice} ₽` : `${t.price} ₽`;
         return `
           <div class="tariff-card ${t.id === selectedTariffId ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${t.id === selectedTariffId ? 'true' : 'false'}" onclick="selectTariff(${t.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTariff(${t.id});}">
-            <div><div class="t-name">${t.name}</div>${t.description ? `<div class="t-desc">${t.description}</div>` : ''}</div>
+            <div><div class="t-name">${escapeHtml(t.name)}</div>${t.description ? `<div class="t-desc">${escapeHtml(t.description)}</div>` : ''}</div>
             <span class="t-price">${priceHtml}</span>
           </div>
         `;
@@ -1711,11 +1767,20 @@
     }
 
     async function markUserPaid(orderId, btn) {
+      if (!btn) return;
+      const oldText = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Отправка...';
-      await fetch(`/api/orders/${orderId}/paid`, {method: 'POST'});
-      btn.textContent = 'Отправлено админу';
-      btn.className = 'btn btn-sm btn-ok';
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(orderId)}/paid`, { method: 'POST' });
+        if (!response.ok) throw new Error('Не удалось отправить уведомление');
+        btn.textContent = 'Отправлено админу';
+        btn.className = 'btn btn-sm btn-ok';
+      } catch (error) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+        alert('Не удалось отправить уведомление об оплате. Попробуйте ещё раз.');
+      }
     }
 
     async function registerAndPay(btn) {
@@ -1776,32 +1841,33 @@
         msg.textContent = '';
         payBox.classList.remove('hidden');
         const p = data.payment;
-        const promoText = data.promo_code ? ` (${data.promo_code} -${data.discount_percent}%)` : '';
+        const promoText = data.promo_code ? ` (${escapeHtml(data.promo_code)} -${escapeHtml(data.discount_percent)}%)` : '';
         const prov = (data.pay_provider || 'manual').toLowerCase();
         const provNames = { yookassa: 'ЮKassa', robokassa: 'Robokassa', tbank: 'Т-Банк', cloudpayments: 'CloudPayments' };
         if (prov !== 'manual') {
-          if (data.payment_url) {
+          const paymentUrl = safeHttpUrl(data.payment_url);
+          if (paymentUrl) {
             payBox.innerHTML = `
-              <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
-              <div style="color:var(--muted); margin-bottom:10px;">Способ оплаты: <b>${provNames[prov] || prov}</b></div>
+              <div style="font-weight:600; margin-bottom:6px;">Заявка #${escapeHtml(data.order_id)} · К оплате ${escapeHtml(data.amount)} ₽${promoText}</div>
+              <div style="color:var(--muted); margin-bottom:10px;">Способ оплаты: <b>${escapeHtml(provNames[prov] || prov)}</b></div>
               <div class="pay-actions">
-                <a class="btn btn-sm btn-primary" href="${data.payment_url}" target="_blank" rel="noopener" style="text-decoration:none;">Оплатить онлайн</a>
+                <a class="btn btn-sm btn-primary" href="${escapeHtml(paymentUrl)}" target="_blank" rel="noopener" style="text-decoration:none;">Оплатить онлайн</a>
               </div>
             `;
           } else {
             payBox.innerHTML = `
-              <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
-              <div class="msg err" style="margin:0;">${data.payment_error || 'Не удалось создать ссылку на оплату. Проверьте настройки провайдера в админке.'}</div>
+              <div style="font-weight:600; margin-bottom:6px;">Заявка #${escapeHtml(data.order_id)} · К оплате ${escapeHtml(data.amount)} ₽${promoText}</div>
+              <div class="msg err" style="margin:0;">${escapeHtml(data.payment_error || 'Не удалось создать ссылку на оплату. Проверьте настройки провайдера в админке.')}</div>
             `;
           }
         } else {
           payBox.innerHTML = `
-            <div style="font-weight:600; margin-bottom:6px;">Заявка #${data.order_id} · К оплате ${data.amount} ₽${promoText}</div>
-            <div>СБП: <b>${p.sbp_phone}</b> (${p.sbp_bank})</div>
-            <div style="color:var(--muted); margin-bottom:6px;">Получатель: ${p.sbp_recipient}</div>
+            <div style="font-weight:600; margin-bottom:6px;">Заявка #${escapeHtml(data.order_id)} · К оплате ${escapeHtml(data.amount)} ₽${promoText}</div>
+            <div>СБП: <b>${escapeHtml(p.sbp_phone || '')}</b> (${escapeHtml(p.sbp_bank || '')})</div>
+            <div style="color:var(--muted); margin-bottom:6px;">Получатель: ${escapeHtml(p.sbp_recipient || '')}</div>
             <div class="pay-actions">
-              <button class="btn btn-sm btn-secondary" onclick="copyText('${p.sbp_phone}', this)">Скопировать номер</button>
-              <button class="btn btn-sm btn-ok" onclick="markUserPaid(${data.order_id}, this)">Я оплатил</button>
+              <button class="btn btn-sm btn-secondary" onclick="copyText('${escapeHtml(p.sbp_phone || '')}', this)">Скопировать номер</button>
+              <button class="btn btn-sm btn-ok" onclick="markUserPaid(${escapeHtml(data.order_id)}, this)">Я оплатил</button>
             </div>
           `;
         }
@@ -1835,10 +1901,10 @@
         pending_del: 'Отключается',
         free: 'Не активен'
       };
-      const cars = (d.vehicles || []).map(v => `<b>${v.plate}</b>${v.model ? ' · ' + v.model : ''}${v.spot ? ` <span class="adm-spot-tag">Место ${v.spot}</span>` : ''} <span style="color:var(--muted)">${v.valid_until ? '— до ' + v.valid_until : '— не оплачена'}${v.debt_amount > 0 ? ` <span class="pill st-error">Долг: ${v.debt_days} дн. (${v.debt_amount} ₽)</span>` : ''}</span>`).join('<br>') || '—';
+      const cars = (d.vehicles || []).map(v => `<b>${escapeHtml(v.plate)}</b>${v.model ? ' · ' + escapeHtml(v.model) : ''}${v.spot ? ` <span class="adm-spot-tag">Место ${escapeHtml(v.spot)}</span>` : ''} <span style="color:var(--muted)">${v.valid_until ? '— до ' + escapeHtml(v.valid_until) : '— не оплачена'}${v.debt_amount > 0 ? ` <span class="pill st-error">Долг: ${escapeHtml(v.debt_days)} дн. (${escapeHtml(v.debt_amount)} ₽)</span>` : ''}</span>`).join('<br>') || '—';
       const gateBtns = (d.slot && d.slot.status === 'active' && d.gate_phone)
         ? `<div class="pay-actions" style="margin-top:10px;">
-             <a class="btn btn-sm btn-ok" href="tel:${d.gate_phone}">Позвонить на парковку</a>
+             <a class="btn btn-sm btn-ok" href="tel:${escapeHtml(String(d.gate_phone).replace(/[^+\d]/g, ''))}">Позвонить на парковку</a>
              <a class="btn btn-sm btn-secondary" href="/api/gate-contact.vcf">Сохранить контакт</a>
            </div>`
         : '';
@@ -1846,21 +1912,21 @@
       if (d.slot) {
         const stLabel = stHumanMap[d.slot.status] || d.slot.status;
         slotHtml = `
-          <div style="margin-bottom:4px;">Статус: ${stLabel}</div>
-          <div style="color:var(--muted)">Действует до: ${d.slot.valid_until || '—'}</div>
+          <div style="margin-bottom:4px;">Статус: ${escapeHtml(stLabel)}</div>
+          <div style="color:var(--muted)">Действует до: ${escapeHtml(d.slot.valid_until || '—')}</div>
           ${gateBtns}
         `;
       }
       box.innerHTML = `
         <div class="status-box" style="font-size:13px;line-height:1.5;">
-          <div style="font-weight:600;margin-bottom:6px;">+${d.phone}</div>
+          <div style="font-weight:600;margin-bottom:6px;">+${escapeHtml(d.phone)}</div>
           <div style="margin-bottom:8px;">${cars}</div>
           <div>${slotHtml}</div>
         </div>
       `;
     }
 
-    function getAdminPass() { return document.getElementById('adm-pass').value || localStorage.getItem('adm_pass') || ''; }
+    function getAdminPass() { return document.getElementById('adm-pass').value || sessionStorage.getItem('adm_pass') || ''; }
     function adminHeaders() { return {'X-Admin-Password': getAdminPass()}; }
 
         
@@ -1904,19 +1970,19 @@
         free: 'Не активен'
       };
       document.getElementById('users-body').innerHTML = filtered.map(u => {
-        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${v.plate}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${v.spot}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${v.plate} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${v.plate}" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
+        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${escapeHtml(v.plate)}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${escapeHtml(v.spot)}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${escapeHtml(v.plate)}" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
         let slotHtml = '<span class="adm-meta">Нет доступа</span>';
         if (u.slot) {
           const stLabel = stMap[u.slot.status] || u.slot.status;
           slotHtml = `
-            <div><span class="pill st-${u.slot.status}">${stLabel}</span></div>
+            <div><span class="pill st-${u.slot.status}">${escapeHtml(stLabel)}</span></div>
             <div class="adm-meta">#${u.slot.number} · до ${u.slot.valid_until || '—'}</div>
           `;
         }
         const spotBtn = '';
         return `<tr>
-          <td>${u.id}</td>
-          <td><b>+${u.phone}</b></td>
+          <td>${escapeHtml(u.id)}</td>
+          <td><b>+${escapeHtml(u.phone)}</b></td>
           <td style="max-width:260px;word-break:break-word;">${cars}</td>
           <td>${slotHtml}</td>
           <td style="white-space:nowrap;">
@@ -1965,7 +2031,7 @@
         fetch('/api/admin/tariffs', {headers}),
       ]);
       if (!uRes.ok) { document.getElementById('adm-err').textContent = 'Неверный пароль'; return; }
-      localStorage.setItem('adm_pass', pass);
+      sessionStorage.setItem('adm_pass', pass);
       document.getElementById('admin-login').classList.add('hidden');
       document.getElementById('admin-content').classList.remove('hidden');
 
@@ -1998,11 +2064,11 @@
       const stLabels = {pending: 'создана', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена'};
       document.getElementById('orders-body').innerHTML = orders.map(o => `<tr>
         <td>${o.id}</td>
-        <td><span style="color:var(--muted)">${o.created_at}</span></td>
-        <td><b>+${o.phone}</b><br><span style="color:var(--muted);font-size:12px;">${o.plates}</span></td>
-        <td>${o.tariff_name}${o.promo_code ? `<br><span style="color:var(--ok);font-size:11px;">${o.promo_code} (-${o.discount_percent}%)</span>` : ''}</td>
-        <td><b>${o.amount} ₽</b></td>
-        <td><span class="pill st-${o.status}">${stLabels[o.status] || o.status}</span></td>
+        <td><span style="color:var(--muted)">${escapeHtml(o.created_at)}</span></td>
+        <td><b>+${escapeHtml(o.phone)}</b><br><span style="color:var(--muted);font-size:12px;">${escapeHtml(o.plates)}</span></td>
+        <td>${escapeHtml(o.tariff_name)}${o.promo_code ? `<br><span style="color:var(--ok);font-size:11px;">${escapeHtml(o.promo_code)} (-${escapeHtml(o.discount_percent)}%)</span>` : ''}</td>
+        <td><b>${escapeHtml(o.amount)} ₽</b></td>
+        <td><span class="pill st-${o.status}">${escapeHtml(stLabels[o.status] || o.status)}</span></td>
         <td style="white-space:nowrap;">${(o.status === 'pending' || o.status === 'paid_by_user') ? `
           <div class="adm-actions">
             <button class="adm-btn adm-btn-ok" onclick="confirmOrder(${o.id})">Ок</button>
@@ -2016,12 +2082,12 @@
       renderClientTariffs();
 
       document.getElementById('new-promo-tariffs').innerHTML = admTariffs.map(t =>
-        `<label class="chk-lbl"><input type="checkbox" class="new-pt-chk" value="${t.id}" /> ${t.name}</label>`
+        `<label class="chk-lbl"><input type="checkbox" class="new-pt-chk" value="${t.id}" /> ${escapeHtml(t.name)}</label>`
       ).join('');
 
       document.getElementById('tariffs-body').innerHTML = admTariffs.map(t => `<tr>
-        <td><input class="inline-inp" id="tn-${t.id}" value="${t.name.replace(/"/g, '&quot;')}" style="width:165px;"></td>
-        <td><input class="inline-inp" id="tdesc-${t.id}" value="${(t.description || '').replace(/"/g, '&quot;')}" placeholder="Описание" style="width:200px;"></td>
+        <td><input class="inline-inp" id="tn-${t.id}" value="${escapeHtml(t.name)}" style="width:165px;"></td>
+        <td><input class="inline-inp" id="tdesc-${t.id}" value="${escapeHtml(t.description || '')}" placeholder="Описание" style="width:200px;"></td>
         <td><input class="inline-inp" id="tp-${t.id}" type="number" inputmode="numeric" value="${t.price}" style="width:85px;"></td>
         <td><input class="inline-inp" id="td-${t.id}" type="number" inputmode="numeric" value="${t.days}" style="width:65px;"></td>
         <td style="text-align:center;"><input type="checkbox" id="tact-${t.id}" ${t.is_active ? 'checked' : ''} style="width:auto;"></td>
@@ -2034,12 +2100,12 @@
       const promos = await pRes.json();
       document.getElementById('promos-body').innerHTML = promos.map(p => {
         const chks = admTariffs.map(t =>
-          `<label class="chk-lbl"><input type="checkbox" class="pt-chk-${p.id}" value="${t.id}" ${(p.tariff_ids || []).includes(t.id) ? 'checked' : ''} /> ${t.name}</label>`
+          `<label class="chk-lbl"><input type="checkbox" class="pt-chk-${p.id}" value="${t.id}" ${(p.tariff_ids || []).includes(t.id) ? 'checked' : ''} /> ${escapeHtml(t.name)}</label>`
         ).join('');
         return `<tr>
-          <td><input class="inline-inp" id="pc-${p.id}" value="${p.code}" style="width:115px;text-transform:uppercase;"></td>
-          <td><input class="inline-inp" id="pd-${p.id}" type="number" inputmode="numeric" value="${p.discount_percent}" style="width:70px;"></td>
-          <td><input class="inline-inp" id="pv-${p.id}" type="date" value="${p.valid_until}" style="width:135px;"></td>
+          <td><input class="inline-inp" id="pc-${p.id}" value="${escapeHtml(p.code)}" style="width:115px;text-transform:uppercase;"></td>
+          <td><input class="inline-inp" id="pd-${p.id}" type="number" inputmode="numeric" value="${escapeHtml(p.discount_percent)}" style="width:70px;"></td>
+          <td><input class="inline-inp" id="pv-${p.id}" type="date" value="${escapeHtml(p.valid_until || '')}" style="width:135px;"></td>
           <td>
             <select class="inline-inp" id="pa-${p.id}" style="width:135px;">
               <option value="all" ${p.target_audience === 'all' ? 'selected' : ''}>Все клиенты</option>
@@ -2061,8 +2127,8 @@
       const queue = await qRes.json();
       const qSt = { pending: 'ожидает', sent: 'отправлено', error: 'ошибка', cancelled: 'отменено' };
       document.getElementById('queue-body').innerHTML = queue.map(q => `<tr>
-        <td>${q.id}</td><td><span style="color:var(--muted)">${q.created_at}</span></td><td>${q.slot ? '#' + q.slot : '—'}</td>
-        <td><code>${q.command}</code></td><td><span class="pill st-${q.status}">${qSt[q.status] || q.status}</span></td>
+        <td>${q.id}</td><td><span style="color:var(--muted)">${escapeHtml(q.created_at)}</span></td><td>${q.slot ? '#' + escapeHtml(q.slot) : '—'}</td>
+        <td><code>${escapeHtml(q.command)}</code></td><td><span class="pill st-${q.status}">${escapeHtml(qSt[q.status] || q.status)}</span></td>
         <td>${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelSms(${q.id})">Отменить</button>` : '<span style="color:var(--muted)">—</span>'}</td>
       </tr>`).join('');
 
@@ -2680,11 +2746,11 @@
         if (!xsvcCatalog.length) {
           sel.innerHTML = '<option value="">Нет доступных услуг</option>';
         } else {
-          sel.innerHTML = xsvcCatalog.map(item => `<option value="${item.id}">${item.name} — ${item.price} ₽</option>`).join('');
+          sel.innerHTML = xsvcCatalog.map(item => `<option value="${item.id}">${escapeHtml(item.name)} — ${escapeHtml(item.price)} ₽</option>`).join('');
         }
         if (sel._bentoSync) sel._bentoSync();
         xsvcRenderPrice();
-      } catch (e) {}
+      } catch (e) { console.error('Не удалось загрузить дополнительные услуги:', e); }
     }
 
     function xsvcRenderPrice() {
@@ -2750,12 +2816,12 @@
       const p = data.payment || {};
       payBox.classList.remove('hidden');
       payBox.innerHTML = `
-        <div style="font-weight:600;margin-bottom:6px;">Заказ #${data.order_id} · ${item ? item.name : 'Доп. услуга'} — ${data.amount} ₽</div>
-        <div>СБП: <b>${p.sbp_phone || ''}</b> (${p.sbp_bank || ''})</div>
-        <div style="color:var(--muted);margin-bottom:6px;">Получатель: ${p.sbp_recipient || ''}</div>
+        <div style="font-weight:600;margin-bottom:6px;">Заказ #${escapeHtml(data.order_id)} · ${item ? item.name : 'Доп. услуга'} — ${escapeHtml(data.amount)} ₽</div>
+        <div>СБП: <b>${escapeHtml(p.sbp_phone || '')}</b> (${escapeHtml(p.sbp_bank || '')})</div>
+        <div style="color:var(--muted);margin-bottom:6px;">Получатель: ${escapeHtml(p.sbp_recipient || '')}</div>
         <div class="pay-actions">
-          <button class="btn btn-sm btn-secondary" onclick="copyText('${p.sbp_phone || ''}', this)">Скопировать номер</button>
-          <button class="btn btn-sm btn-ok" onclick="xsvcMarkPaid(${data.order_id}, this)">Я оплатил</button>
+          <button class="btn btn-sm btn-secondary" onclick="copyText('${escapeHtml(p.sbp_phone || '')}', this)">Скопировать номер</button>
+          <button class="btn btn-sm btn-ok" onclick="xsvcMarkPaid(${escapeHtml(data.order_id)}, this)">Я оплатил</button>
         </div>
       `;
     }
@@ -2820,7 +2886,7 @@
       }
       box.innerHTML = items.map(x => `
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--card-elev);border:1px solid var(--border);">
-          <input class="inline-inp" id="xsvc-name-${x.id}" value="${(x.name || '').replace(/"/g, '&quot;')}" style="flex:2;min-width:180px;">
+          <input class="inline-inp" id="xsvc-name-${x.id}" value="${escapeHtml(x.name || '')}" style="flex:2;min-width:180px;">
           <input class="inline-inp" id="xsvc-price-${x.id}" type="number" inputmode="numeric" value="${x.price}" style="width:100px;">
           <div class="adm-actions">
             <button class="adm-btn adm-btn-ok" onclick="admSaveExtraService(${x.id})">Сохранить</button>
@@ -2878,15 +2944,15 @@
       }
       tbody.innerHTML = items.map(x => {
         const stHtml = x.status === 'debt'
-          ? `<span class="pill st-error">Долг: ${x.debt_days} дн. (${x.debt_amount} ₽)</span>`
+          ? `<span class="pill st-error">Долг: ${escapeHtml(x.debt_days)} дн. (${escapeHtml(x.debt_amount)} ₽)</span>`
           : `<span class="pill st-pending">Ждёт проверки</span>`;
         const stayBtn = x.status === 'check'
           ? `<button class="adm-btn adm-btn-warn" onclick="admOverstayAction(${x.vehicle_id}, 'stay')">Машина стоит</button>`
           : '';
         return `<tr>
-          <td><b>+${x.phone}</b><br><span class="adm-meta">${x.plate}</span></td>
-          <td>${x.spot}</td>
-          <td><span style="color:var(--muted)">${x.valid_until}</span></td>
+          <td><b>+${escapeHtml(x.phone)}</b><br><span class="adm-meta">${escapeHtml(x.plate)}</span></td>
+          <td>${escapeHtml(x.spot)}</td>
+          <td><span style="color:var(--muted)">${escapeHtml(x.valid_until)}</span></td>
           <td>${stHtml}</td>
           <td style="white-space:nowrap;">
             <div class="adm-actions">
@@ -2919,11 +2985,11 @@
       const stLabels = { pending: 'ожидает', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена' };
       tbody.innerHTML = items.map(o => `<tr>
         <td>${o.id}</td>
-        <td><span style="color:var(--muted)">${o.created_at}</span></td>
-        <td><b>+${o.phone}</b><br><span style="color:var(--adm-spot-tx);font-size:12px;">Место: ${o.spot}</span></td>
-        <td>${o.service_name}${o.comment ? `<br><span style="color:var(--muted);font-size:11px;">${o.comment}</span>` : ''}</td>
-        <td><b>${o.amount} ₽</b></td>
-        <td><span class="pill st-${o.status}">${stLabels[o.status] || o.status}</span></td>
+        <td><span style="color:var(--muted)">${escapeHtml(o.created_at)}</span></td>
+        <td><b>+${escapeHtml(o.phone)}</b><br><span style="color:var(--adm-spot-tx);font-size:12px;">Место: ${escapeHtml(o.spot)}</span></td>
+        <td>${escapeHtml(o.service_name)}${o.comment ? `<br><span style="color:var(--muted);font-size:11px;">${escapeHtml(o.comment)}</span>` : ''}</td>
+        <td><b>${escapeHtml(o.amount)} ₽</b></td>
+        <td><span class="pill st-${o.status}">${escapeHtml(stLabels[o.status] || o.status)}</span></td>
         <td style="white-space:nowrap;">${(o.status === 'pending' || o.status === 'paid_by_user') ? `
           <div class="adm-actions">
             <button class="adm-btn adm-btn-ok" onclick="confirmServiceOrder(${o.id})">Ок</button>
@@ -3122,7 +3188,7 @@
         }
         const cams = Array.isArray(data.cameras) && data.cameras.length ? data.cameras : DEFAULT_CCTV_STUBS;
         body.innerHTML = cams.map(c => {
-          const url = (c.stream_url || "").trim();
+          const url = safeHttpUrl((c.stream_url || "").trim());
           const player = url
             ? (url.includes("rtsp.me/embed") || url.endsWith(".html") || url.startsWith("http")
                 ? `<div style="position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;"><iframe src="${escapeHtml(url)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`
@@ -3239,7 +3305,7 @@
         document.getElementById('tab-admin').classList.remove('hidden');
         const back = document.getElementById('admin-back-link');
         if (back) back.classList.remove('hidden');
-        if (localStorage.getItem('adm_pass')) {
+        if (sessionStorage.getItem('adm_pass')) {
           loadAdmin();
         }
       }
