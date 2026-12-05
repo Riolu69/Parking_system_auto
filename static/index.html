@@ -778,7 +778,7 @@
     }
     .desc-info {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 11px;
       padding: 12px 14px;
       border-radius: 14px;
@@ -1285,6 +1285,18 @@
             <button class="adm-btn adm-btn-ok" style="height:36px;padding:0 16px;" onclick="admAddExtraService()">Добавить</button>
           </div>
           <div id="adm-xsvc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="card no-print" id="adm-cams-card">
+          <div class="card-head">
+            <h2>Видеонаблюдение (камеры)</h2>
+            <div class="bar-row" style="margin:0;">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="admAddCameraRow()">+ Добавить камеру</button>
+              <button type="button" class="btn btn-sm btn-ok" onclick="admSaveCameras()">Сохранить камеры</button>
+            </div>
+          </div>
+          <div id="adm-cams-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="adm-cams-msg" class="msg ok"></div>
         </div>
 
         <div class="card no-print">
@@ -1968,6 +1980,7 @@
       const cfg = await cfgRes.json();
       document.getElementById('set-sbp-phone').value = cfg.sbp_phone;
       renderBotAdminCells(cfg.bot_admin_ids ?? cfg.admin_ids ?? '');
+      renderAdminCameras(cfg.cameras);
       document.getElementById('set-sbp-bank').value = cfg.sbp_bank;
       document.getElementById('set-sbp-rec').value = cfg.sbp_recipient;
       document.getElementById('set-gate-phone').value = cfg.gate_phone;
@@ -3124,6 +3137,98 @@
         }).join("");
       } catch (e) {
         body.innerHTML = `<p class="err">Ошибка загрузки камер: ${escapeHtml(e.message || e)}</p>`;
+      }
+    }
+
+    function renderAdminCameras(list) {
+      const box = document.getElementById('adm-cams-list');
+      if (!box) return;
+      const cams = Array.isArray(list) && list.length
+        ? list
+        : DEFAULT_CCTV_STUBS.map(c => ({ ...c }));
+      box.innerHTML = '';
+      cams.forEach((c, idx) => admAddCameraRow(c, idx));
+    }
+
+    function admAddCameraRow(cam = null, idx = null) {
+      const box = document.getElementById('adm-cams-list');
+      if (!box) return;
+      const n = (typeof idx === 'number' ? idx : box.children.length) + 1;
+      const row = document.createElement('div');
+      row.className = 'adm-cam-row';
+      row.dataset.camId = (cam && cam.id) ? String(cam.id) : ('cam' + Date.now() + '_' + n);
+      row.style.cssText = 'display:grid;grid-template-columns:150px 180px 1fr auto;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--card-elev);border:1px solid var(--border);';
+
+      const nameInp = document.createElement('input');
+      nameInp.className = 'inline-inp cam-name-inp';
+      nameInp.placeholder = 'Название';
+      nameInp.value = (cam && cam.name) ? String(cam.name) : ('Камера ' + n);
+
+      const locInp = document.createElement('input');
+      locInp.className = 'inline-inp cam-loc-inp';
+      locInp.placeholder = 'Точка / зона';
+      locInp.value = (cam && cam.location) ? String(cam.location) : '';
+
+      const urlInp = document.createElement('input');
+      urlInp.className = 'inline-inp cam-url-inp';
+      urlInp.placeholder = 'Ссылка на поток (https://... или embed)';
+      urlInp.value = (cam && cam.stream_url) ? String(cam.stream_url) : '';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'adm-btn adm-btn-del';
+      delBtn.style.marginLeft = '0';
+      delBtn.title = 'Удалить камеру';
+      delBtn.textContent = '×';
+      delBtn.onclick = () => row.remove();
+
+      row.appendChild(nameInp);
+      row.appendChild(locInp);
+      row.appendChild(urlInp);
+      row.appendChild(delBtn);
+      box.appendChild(row);
+    }
+
+    async function admSaveCameras() {
+      const msg = document.getElementById('adm-cams-msg');
+      const rows = Array.from(document.querySelectorAll('#adm-cams-list .adm-cam-row'));
+      const cameras = rows.map((row, i) => ({
+        id: row.dataset.camId || ('cam' + (i + 1)),
+        name: (row.querySelector('.cam-name-inp')?.value || '').trim() || ('Камера ' + (i + 1)),
+        location: (row.querySelector('.cam-loc-inp')?.value || '').trim(),
+        stream_url: (row.querySelector('.cam-url-inp')?.value || '').trim(),
+      }));
+
+      const body = {
+        sbp_phone: document.getElementById('set-sbp-phone').value,
+        sbp_bank: document.getElementById('set-sbp-bank').value,
+        sbp_recipient: document.getElementById('set-sbp-rec').value,
+        gate_phone: document.getElementById('set-gate-phone').value,
+        bot_username: document.getElementById('set-bot-user').value,
+        max_spots: parseInt(document.getElementById('set-max-spots').value, 10) || 0,
+        description_enabled: document.getElementById('set-desc-enabled').checked,
+        description_text: document.getElementById('set-desc-text').value,
+        contract_text: document.getElementById('set-contract-text').value,
+        privacy_text: document.getElementById('set-privacy-text')?.value ?? '',
+        bot_admin_ids: collectBotAdminIds(),
+        cameras_json: JSON.stringify(cameras),
+      };
+
+      const r = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...adminHeaders() },
+        body: JSON.stringify(body),
+      });
+      if (!msg) return;
+      if (r.ok) {
+        msg.textContent = 'Камеры сохранены';
+        msg.className = 'msg ok';
+        setTimeout(() => { msg.textContent = ''; }, 2500);
+        await loadAdmin();
+      } else {
+        const err = await r.json().catch(() => ({}));
+        msg.textContent = err.detail || 'Ошибка сохранения камер';
+        msg.className = 'msg err';
       }
     }
 

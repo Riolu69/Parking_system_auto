@@ -179,32 +179,34 @@ async def cmd_start(message: Message, state: FSMContext):
 
 @dp.message(F.contact)
 async def handle_contact(message: Message, state: FSMContext):
+    contact = message.contact
+    raw_phone = (contact.phone_number or "").strip() if contact else ""
+    phone = "".join(ch for ch in raw_phone if ch.isdigit())
+    if not phone:
+        await message.answer("Не удалось прочитать номер телефона. Попробуйте ещё раз.", reply_markup=kb_contact())
+        return
+    full_name = " ".join(x for x in [contact.first_name, contact.last_name] if x).strip() or (message.from_user.full_name or "")
     async with async_session() as session:
-        from app.database import Vehicle
-        from app.services import normalize_plate
-        user = await register_user_and_car(
-            session,
-            phone=data["phone"],
-            plate_number=data["plate"],
-            car_model=model,
-            telegram_id=message.from_user.id,
-        )
-        norm_pl = normalize_plate(data["plate"])
-        v_res = await session.execute(
-            select(Vehicle)
-            .where(Vehicle.user_id == user.id, Vehicle.plate_number == norm_pl)
-            .order_by(Vehicle.id.desc())
-            .limit(1)
-        )
-        added = v_res.scalar_one_or_none()
-    await state.update_data(pay_vehicle_id=added.id if added else None)
-    await state.set_state(None)
-    discount = data.get("promo_discount", 0)
-    plate_lbl = added.plate_number if added else data["plate"]
-    await message.answer("Машина добавлена!", reply_markup=kb_main())
+        res = await session.execute(select(User).where(User.telegram_id == message.from_user.id))
+        user = res.scalar_one_or_none()
+        if not user:
+            u_res = await session.execute(select(User).where(User.phone == phone))
+            user = u_res.scalar_one_or_none()
+        if user:
+            user.phone = phone
+            user.telegram_id = message.from_user.id
+            if full_name and not user.full_name:
+                user.full_name = full_name
+            await session.commit()
+        else:
+            user = User(phone=phone, telegram_id=message.from_user.id, full_name=full_name or None)
+            session.add(user)
+            await session.commit()
+    await state.update_data(phone=phone)
+    await state.set_state(RegState.waiting_plate)
     await message.answer(
-        f"Авто: {plate_lbl}\nВыберите тариф для доступа к шлагбауму:",
-        reply_markup=await kb_tariffs(discount, vehicle_id=added.id if added else None),
+        f"Номер +{phone} сохранён.\nВведите госномер автомобиля (например, А123ВС77):",
+        reply_markup=ReplyKeyboardRemove(),
     )
 
 
