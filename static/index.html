@@ -1148,12 +1148,17 @@
       </div>
 
       <div id="admin-content" class="hidden">
-        <div class="bar-row no-print" style="margin-bottom:14px;">
+        <div class="bar-row no-print" style="margin-bottom:14px; justify-content:space-between;">
           <div class="segmented">
             <button class="seg-btn active" id="subbtn-main" onclick="switchAdminSub('main', this)">Основное</button>
             <button class="seg-btn" id="subbtn-payments" onclick="switchAdminSub('payments', this)">Платежи</button>
           </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="runDiag()">Диагностика базы</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="loadAdmin()">Обновить</button>
+          </div>
         </div>
+        <div id="diag-box" class="hidden" style="margin-bottom:14px;padding:12px 16px;border-radius:14px;background:var(--card-elev);border:1px solid var(--border);font-size:13px;line-height:1.6;"></div>
         <div id="adm-sub-main">
         <div class="stats-bar">
           <div class="stat-tile">
@@ -2011,7 +2016,7 @@
             </div>
           </td>
         </tr>`;
-      }).join('');
+      }).join('') || `<tr><td colspan="5" style="color:var(--muted)">${q ? 'Ничего не найдено' : 'В базе пока нет пользователей'}</td></tr>`;
     }
 
     function renderQrs(botUser) {
@@ -2035,52 +2040,90 @@
       document.getElementById('qr-box').innerHTML = html;
     }
 
+    // --- Хелперы для админки: один упавший запрос не должен ломать всю страницу ---
+    async function fetchJson(url, opts) {
+      const r = await fetch(url, opts);
+      let data = null;
+      try { data = await r.json(); } catch (e) { data = null; }
+      return { ok: r.ok, status: r.status, data };
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function setValue(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.value = value ?? '';
+    }
+
+    function setChecked(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.checked = !!value;
+    }
+
+    function renderEmptyTable(tbodyId, colspan, text) {
+      const el = document.getElementById(tbodyId);
+      if (el) el.innerHTML = `<tr><td colspan="${colspan}" style="color:var(--muted)">${escapeHtml(text)}</td></tr>`;
+    }
+
     async function loadAdmin() {
       const pass = getAdminPass();
       const headers = {'X-Admin-Password': pass};
+      // Каждая ручка грузится отдельно: раньше любая ошибка (например 500 на одном
+      // эндпоинте) обрывала loadAdmin, и часть блоков оставалась пустой.
       const [sRes, cfgRes, oRes, pRes, uRes, qRes, tRes] = await Promise.all([
-        fetch('/api/admin/stats', {headers}),
-        fetch('/api/admin/settings', {headers}),
-        fetch('/api/admin/orders', {headers}),
-        fetch('/api/admin/promos', {headers}),
-        fetch('/api/admin/users', {headers}),
-        fetch('/api/admin/queue', {headers}),
-        fetch('/api/admin/tariffs', {headers}),
+        fetchJson('/api/admin/stats', {headers}),
+        fetchJson('/api/admin/settings', {headers}),
+        fetchJson('/api/admin/orders', {headers}),
+        fetchJson('/api/admin/promos', {headers}),
+        fetchJson('/api/admin/users', {headers}),
+        fetchJson('/api/admin/queue', {headers}),
+        fetchJson('/api/admin/tariffs', {headers}),
       ]);
-      if (!uRes.ok) { document.getElementById('adm-err').textContent = 'Неверный пароль'; return; }
+      if (uRes.status === 403) { setText('adm-err', 'Неверный пароль'); return; }
       sessionStorage.setItem('adm_pass', pass);
       document.getElementById('admin-login').classList.add('hidden');
       document.getElementById('admin-content').classList.remove('hidden');
 
-      const stats = await sRes.json();
-      document.getElementById('stat-slots').textContent = `${stats.slots_used} / ${stats.slots_total}`;
-      document.getElementById('stat-rev-day').textContent = `${stats.finance.today} ₽`;
-      document.getElementById('stat-rev-period').textContent = `${stats.finance.week} ₽ / ${stats.finance.month} ₽`;
-      document.getElementById('stat-worker').innerHTML = stats.worker_online
-        ? '<span style="color:var(--ok)">В сети</span>'
-        : '<span style="color:var(--danger)">Нет связи</span>';
+      // Собираем проблемы, чтобы показать их одной строкой вверху админки.
+      const problems = [];
+      const note = (label, res) => { if (!res.ok) problems.push(`${label}: HTTP ${res.status}`); };
 
-      const cfg = await cfgRes.json();
-      if (!cfgRes.ok) { document.getElementById('adm-err').textContent = 'Не удалось загрузить настройки'; return; }
-      document.getElementById('set-sbp-phone').value = cfg.sbp_phone ?? '';
-      renderBotAdminCells(cfg.bot_admin_ids ?? '');
-      renderAdminCameras(cfg.cameras);
-      document.getElementById('set-sbp-bank').value = cfg.sbp_bank;
-      document.getElementById('set-sbp-rec').value = cfg.sbp_recipient;
-      document.getElementById('set-gate-phone').value = cfg.gate_phone;
-      document.getElementById('set-bot-user').value = cfg.bot_username;
-      document.getElementById('set-max-spots').value = cfg.max_spots ?? 200;
-      document.getElementById('set-desc-enabled').checked = !!cfg.description_enabled;
-      document.getElementById('set-desc-text').value = cfg.description_text || '';
-      document.getElementById('set-contract-text').value = cfg.contract_text ?? '';
-      if (document.getElementById('set-privacy-text')) {
-        document.getElementById('set-privacy-text').value = cfg.privacy_text ?? '';
-      }
-      renderQrs(cfg.bot_username);
+      if (sRes.ok && sRes.data) {
+        const stats = sRes.data;
+        setText('stat-slots', `${stats.slots_used} / ${stats.slots_total}`);
+        const fin = stats.finance || {};
+        setText('stat-rev-day', `${fin.today ?? 0} ₽`);
+        setText('stat-rev-period', `${fin.week ?? 0} ₽ / ${fin.month ?? 0} ₽`);
+        const wEl = document.getElementById('stat-worker');
+        if (wEl) wEl.innerHTML = stats.worker_online
+          ? '<span style="color:var(--ok)">В сети</span>'
+          : '<span style="color:var(--danger)">Нет связи</span>';
+      } else { note('статистика', sRes); }
 
-      const orders = await oRes.json();
-      const stLabels = {pending: 'создана', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена'};
-      document.getElementById('orders-body').innerHTML = orders.map(o => `<tr>
+      const cfg = cfgRes.data || {};
+      if (cfgRes.ok) {
+        setValue('set-sbp-phone', cfg.sbp_phone);
+        renderBotAdminCells(cfg.bot_admin_ids ?? '');
+        renderAdminCameras(cfg.cameras);
+        setValue('set-sbp-bank', cfg.sbp_bank);
+        setValue('set-sbp-rec', cfg.sbp_recipient);
+        setValue('set-gate-phone', cfg.gate_phone);
+        setValue('set-bot-user', cfg.bot_username);
+        setValue('set-max-spots', cfg.max_spots ?? 200);
+        setChecked('set-desc-enabled', cfg.description_enabled);
+        setValue('set-desc-text', cfg.description_text);
+        setValue('set-contract-text', cfg.contract_text);
+        setValue('set-privacy-text', cfg.privacy_text);
+        renderQrs(cfg.bot_username);
+      } else { note('настройки', cfgRes); }
+
+      if (oRes.ok && Array.isArray(oRes.data)) {
+        const stLabels = {pending: 'создана', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена'};
+        const oEl = document.getElementById('orders-body');
+        if (oEl) oEl.innerHTML = oRes.data.map(o => `<tr>
         <td>${o.id}</td>
         <td><span style="color:var(--muted)">${escapeHtml(o.created_at)}</span></td>
         <td><b>+${escapeHtml(o.phone)}</b><br><span style="color:var(--muted);font-size:12px;">${escapeHtml(o.plates)}</span></td>
@@ -2093,66 +2136,89 @@
             <button class="adm-btn adm-btn-del" title="Отклонить" onclick="rejectOrder(${o.id})">×</button>
           </div>
         ` : ''}</td>
-      </tr>`).join('');
+      </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Заявок пока нет</td></tr>';
+      } else { note('заявки', oRes); }
 
-      const admTariffs = await tRes.json();
-      tariffs = admTariffs.filter(t => t.is_active);
-      renderClientTariffs();
-
-      document.getElementById('new-promo-tariffs').innerHTML = admTariffs.map(t =>
-        `<label class="chk-lbl"><input type="checkbox" class="new-pt-chk" value="${t.id}" /> ${escapeHtml(t.name)}</label>`
-      ).join('');
-
-      document.getElementById('tariffs-body').innerHTML = admTariffs.map(t => `<tr>
-        <td><input class="inline-inp" id="tn-${t.id}" value="${escapeHtml(t.name)}" style="width:165px;"></td>
-        <td><input class="inline-inp" id="tdesc-${t.id}" value="${escapeHtml(t.description || '')}" placeholder="Описание" style="width:200px;"></td>
-        <td><input class="inline-inp" id="tp-${t.id}" type="number" inputmode="numeric" value="${t.price}" style="width:85px;"></td>
-        <td><input class="inline-inp" id="td-${t.id}" type="number" inputmode="numeric" value="${t.days}" style="width:65px;"></td>
-        <td style="text-align:center;"><input type="checkbox" id="tact-${t.id}" ${t.is_active ? 'checked' : ''} style="width:auto;"></td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-sm btn-acc" onclick="saveTariff(${t.id}, ${t.is_night})">Сохранить</button>
-          <button class="btn btn-sm btn-del" onclick="deleteTariff(${t.id})">×</button>
-        </td>
-      </tr>`).join('');
-
-      const promos = await pRes.json();
-      document.getElementById('promos-body').innerHTML = promos.map(p => {
-        const chks = admTariffs.map(t =>
-          `<label class="chk-lbl"><input type="checkbox" class="pt-chk-${p.id}" value="${t.id}" ${(p.tariff_ids || []).includes(t.id) ? 'checked' : ''} /> ${escapeHtml(t.name)}</label>`
-        ).join('');
-        return `<tr>
-          <td><input class="inline-inp" id="pc-${p.id}" value="${escapeHtml(p.code)}" style="width:115px;text-transform:uppercase;"></td>
-          <td><input class="inline-inp" id="pd-${p.id}" type="number" inputmode="numeric" value="${escapeHtml(p.discount_percent)}" style="width:70px;"></td>
-          <td><input class="inline-inp" id="pv-${p.id}" type="date" value="${escapeHtml(p.valid_until || '')}" style="width:135px;"></td>
-          <td>
-            <select class="inline-inp" id="pa-${p.id}" style="width:135px;">
-              <option value="all" ${p.target_audience === 'all' ? 'selected' : ''}>Все клиенты</option>
-              <option value="new" ${p.target_audience === 'new' ? 'selected' : ''}>Только новые</option>
-              <option value="existing" ${p.target_audience === 'existing' ? 'selected' : ''}>Только старые</option>
-            </select>
+      const admTariffs = Array.isArray(tRes.data) ? tRes.data : [];
+      if (tRes.ok) {
+        const tEl = document.getElementById('tariffs-body');
+        if (tEl) tEl.innerHTML = admTariffs.map(t => `<tr>
+          <td><input class="inline-inp" id="t-name-${t.id}" value="${escapeHtml(t.name)}"></td>
+          <td><input class="inline-inp" id="t-desc-${t.id}" value="${escapeHtml(t.description || '')}"></td>
+          <td><input class="inline-inp" id="t-price-${t.id}" type="number" inputmode="numeric" value="${t.price}" style="width:90px;"></td>
+          <td><input class="inline-inp" id="t-days-${t.id}" type="number" inputmode="numeric" value="${t.days}" style="width:70px;"></td>
+          <td><input id="t-active-${t.id}" type="checkbox" ${t.is_active ? 'checked' : ''} style="width:auto;"></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-acc" onclick="saveTariff(${t.id})">Сохранить</button>
+            <button class="btn btn-sm btn-del" onclick="deleteTariff(${t.id})">×</button>
           </td>
-          <td><div class="chk-wrap">${chks}</div></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Тарифов пока нет</td></tr>';
+      } else { note('тарифы', tRes); }
+
+      if (pRes.ok && Array.isArray(pRes.data)) {
+        const pEl = document.getElementById('promos-body');
+        if (pEl) pEl.innerHTML = pRes.data.map(p => `<tr>
+          <td><code>${escapeHtml(p.code)}</code></td>
+          <td><input class="inline-inp" id="p-disc-${p.id}" type="number" inputmode="numeric" value="${p.discount_percent}" style="width:80px;"></td>
+          <td><input class="inline-inp" id="p-until-${p.id}" value="${escapeHtml(p.valid_until || '')}" placeholder="ГГГГ-ММ-ДД" style="width:120px;"></td>
+          <td><input class="inline-inp" id="p-limit-${p.id}" type="number" inputmode="numeric" value="${p.max_uses ?? ''}" placeholder="∞" style="width:80px;"></td>
+          <td>${escapeHtml(p.used_count ?? 0)}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-sm btn-acc" onclick="savePromo(${p.id})">Сохранить</button>
             <button class="btn btn-sm btn-del" onclick="deletePromo(${p.id})">×</button>
           </td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="6" style="color:var(--muted)">Промокодов пока нет</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Промокодов пока нет</td></tr>';
+      } else { note('промокоды', pRes); }
 
-      allUsers = await uRes.json();
+      allUsers = (uRes.ok && Array.isArray(uRes.data)) ? uRes.data : [];
+      if (!uRes.ok) note('клиенты', uRes);
       renderUsers();
 
-      const queue = await qRes.json();
-      const qSt = { pending: 'ожидает', sent: 'отправлено', error: 'ошибка', cancelled: 'отменено' };
-      document.getElementById('queue-body').innerHTML = queue.map(q => `<tr>
-        <td>${q.id}</td><td><span style="color:var(--muted)">${escapeHtml(q.created_at)}</span></td><td>${q.slot ? '#' + escapeHtml(q.slot) : '—'}</td>
-        <td><code>${escapeHtml(q.command)}</code></td><td><span class="pill st-${q.status}">${escapeHtml(qSt[q.status] || q.status)}</span></td>
-        <td>${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelSms(${q.id})">Отменить</button>` : '<span style="color:var(--muted)">—</span>'}</td>
-      </tr>`).join('');
+      if (qRes.ok && Array.isArray(qRes.data)) {
+        const qSt = { pending: 'ожидает', sent: 'отправлено', error: 'ошибка', cancelled: 'отменено' };
+        const qEl = document.getElementById('queue-body');
+        if (qEl) qEl.innerHTML = qRes.data.map(q => `<tr>
+          <td>${q.id}</td><td><span style="color:var(--muted)">${escapeHtml(q.created_at)}</span></td><td>${q.slot ? '#' + escapeHtml(q.slot) : '—'}</td>
+          <td><code>${escapeHtml(q.command)}</code></td><td><span class="pill st-${q.status}">${escapeHtml(qSt[q.status] || q.status)}</span></td>
+          <td>${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelSms(${q.id})">Отменить</button>` : '<span style="color:var(--muted)">—</span>'}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Очередь пуста</td></tr>';
+      } else { note('очередь SMS', qRes); }
 
+      setText('adm-err', problems.length ? `Не загрузилось: ${problems.join(', ')}` : '');
+
+      // Дополнительные блоки грузим параллельно и не блокируем основной рендер.
       admLoadExtraServices();
       admLoadServiceOrders();
       admLoadOverstay();
+    }
+
+    async function runDiag() {
+      const box = document.getElementById('diag-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = 'Проверяем базу...';
+      const res = await fetchJson('/api/diag', {headers: adminHeaders()});
+      if (!res.ok || !res.data) {
+        box.innerHTML = `<span style="color:var(--danger)">Диагностика недоступна (HTTP ${res.status}). Проверьте пароль админки.</span>`;
+        return;
+      }
+      const d = res.data;
+      const line = (label, value, bad) =>
+        `<div><span style="color:var(--muted)">${escapeHtml(label)}:</span> <b style="color:${bad ? 'var(--danger)' : 'inherit'}">${escapeHtml(String(value))}</b></div>`;
+      box.innerHTML = [
+        line('Файл базы', d.db_url || '—', !d.db_file_exists),
+        line('Файл существует', d.db_file_exists ? 'да' : 'НЕТ — база пустая или путь другой', !d.db_file_exists),
+        line('Пользователей', d.users ?? '—', d.users === 0),
+        line('Машин', d.vehicles ?? '—', d.vehicles === 0),
+        line('Ячеек RTU', d.slots ?? '—', d.slots === 0),
+        line('Заявок', d.orders ?? '—', false),
+        line('Задач в очереди SMS', d.sms_queue ?? '—', false),
+        line('Длина текста оферты', d.contract_text_len ?? 0, !d.contract_text_len),
+        line('Длина текста политики', d.privacy_text_len ?? 0, !d.privacy_text_len),
+        line('Камер', d.cameras ?? 0, false),
+        d.db_error ? `<div style="color:var(--danger)">Ошибка БД: ${escapeHtml(d.db_error)}</div>` : '',
+        d.settings_error ? `<div style="color:var(--danger)">Ошибка настроек: ${escapeHtml(d.settings_error)}</div>` : '',
+      ].join('');
     }
 
     async function cancelSms(id) {
