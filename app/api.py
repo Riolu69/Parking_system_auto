@@ -1,4 +1,5 @@
 import re
+import os
 from pathlib import Path
 import html
 from app.payments import create_payment_for_order
@@ -285,9 +286,14 @@ def _rate_limit(key: str, limit: int, window_sec: int = 300):
     _rate_buckets[key] = bucket
 
 
+# HTML отдаём с запретом кэширования: иначе после обновления файла браузер
+# продолжает показывать старую версию интерфейса (в т.ч. админки) из кэша.
+_NO_STORE_HEADERS = {"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
+
+
 @app.get("/")
 async def index():
-    return FileResponse(INDEX_FILE)
+    return FileResponse(INDEX_FILE, headers=_NO_STORE_HEADERS)
 
 
 def _extract_default_contract_text() -> str:
@@ -450,7 +456,7 @@ async def offer_page():
 
 @app.get("/admin")
 async def admin_page():
-    return FileResponse(INDEX_FILE)
+    return FileResponse(INDEX_FILE, headers=_NO_STORE_HEADERS)
 
 
 @app.get("/manifest.json")
@@ -873,8 +879,43 @@ class BotAdminsReq(BaseModel):
 async def admin_get_settings():
     """Полные настройки для админки (включая список администраторов бота и камеры)."""
     async with async_session() as session:
-        cfg = await get_app_settings(session)
+        try:
+            cfg = await get_app_settings(session)
+        except Exception as e:
+            logger.exception("Не удалось прочитать настройки приложения")
+            raise HTTPException(status_code=500, detail=f"Ошибка чтения настроек: {e}")
     return cfg
+
+
+@app.get("/api/diag", dependencies=[Depends(verify_admin)])
+async def diag():
+    """Быстрая диагностика для админки: что реально лежит в базе и настройках.
+
+    Нужна, чтобы по одному запросу понять, «данные пропали» или «не отрисовалось».
+    """
+    out: dict = {"ok": True}
+    async with async_session() as session:
+        try:
+            out["users"] = (await session.execute(select(func.count(User.id)))).scalar() or 0
+            out["vehicles"] = (await session.execute(select(func.count(Vehicle.id)))).scalar() or 0
+            out["slots"] = (await session.execute(select(func.count(RtuSlot.slot_number)))).scalar() or 0
+            out["orders"] = (await session.execute(select(func.count(Order.id)))).scalar() or 0
+            out["sms_queue"] = (await session.execute(select(func.count(SmsQueue.id)))).scalar() or 0
+        except Exception as e:
+            out["ok"] = False
+            out["db_error"] = str(e)
+        try:
+            cfg = await get_app_settings(session)
+            out["contract_text_len"] = len(cfg.get("contract_text") or "")
+            out["privacy_text_len"] = len(cfg.get("privacy_text") or "")
+            out["cameras"] = len(cfg.get("cameras") or [])
+            out["bot_admin_ids"] = cfg.get("bot_admin_ids") or ""
+        except Exception as e:
+            out["ok"] = False
+            out["settings_error"] = str(e)
+    out["db_url"] = settings.DATABASE_URL.split("///")[-1]
+    out["db_file_exists"] = os.path.exists(settings.DATABASE_URL.split("///")[-1])
+    return out
 
 
 @app.get("/api/admin/bot-admins", dependencies=[Depends(verify_admin)])
