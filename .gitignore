@@ -1,6 +1,33 @@
-﻿venv/
+# Python
+venv/
+.venv/
 __pycache__/
 *.pyc
+*.pyo
+
+# Секреты и данные — НИКОГДА не коммитить
 .env
+.env.*
+!.env.example
 parking.db
-*.bak*
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+
+# Бэкапы и черновики
+*.bak
+*.bak.*
+*.orig
+*.log
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Локальные рабочие заметки ассистента
+.workbuddy-ai/
