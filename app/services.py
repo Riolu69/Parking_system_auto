@@ -135,6 +135,12 @@ async def validate_promo_code(
     if promo.valid_until and promo.valid_until < datetime.now():
         raise ValueError("Срок действия промокода истёк")
 
+    # Лимит использований: если задан, промокод перестаёт работать после исчерпания.
+    max_uses = getattr(promo, "max_uses", None)
+    used_count = getattr(promo, "used_count", 0) or 0
+    if max_uses and used_count >= max_uses:
+        raise ValueError("Промокод исчерпал лимит применений")
+
     allowed_tariffs = parse_tariff_ids(getattr(promo, "tariff_ids", ""))
     if tariff_id is not None and allowed_tariffs and tariff_id not in allowed_tariffs:
         raise ValueError("Промокод не действует для выбранного тарифа")

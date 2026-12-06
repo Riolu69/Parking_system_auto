@@ -226,6 +226,8 @@ class PromoReq(BaseModel):
     valid_until: str | None = None
     target_audience: str = "all"
     tariff_ids: list[int] = []
+    max_uses: int | None = Field(default=None, ge=1, le=1000000)
+    used_count: int = Field(default=0, ge=0)
 
 
 class GrantReq(BaseModel):
@@ -1028,6 +1030,8 @@ async def admin_promos():
                 "is_active": p.is_active,
                 "target_audience": p.target_audience or "all",
                 "tariff_ids": parse_tariff_ids(p.tariff_ids),
+                "max_uses": p.max_uses,
+                "used_count": p.used_count or 0,
             }
             for p in res.scalars().all()
         ]
@@ -1047,6 +1051,8 @@ async def admin_create_promo(data: PromoReq):
             valid_until=parse_date_end(data.valid_until),
             target_audience=data.target_audience or "all",
             tariff_ids=",".join(str(x) for x in data.tariff_ids),
+            max_uses=data.max_uses,
+            used_count=data.used_count or 0,
         )
         session.add(promo)
         await session.commit()
@@ -1067,6 +1073,8 @@ async def admin_update_promo(promo_id: int, data: PromoReq):
         promo.valid_until = parse_date_end(data.valid_until)
         promo.target_audience = data.target_audience or "all"
         promo.tariff_ids = ",".join(str(x) for x in data.tariff_ids)
+        promo.max_uses = data.max_uses
+        promo.used_count = data.used_count or 0
         await session.commit()
         return {"ok": True}
 

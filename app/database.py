@@ -45,6 +45,10 @@ class PromoCode(Base):
     target_audience = Column(String(20), default="all", nullable=False)
     tariff_ids = Column(String(255), default="", nullable=False)
     is_active = Column(Boolean, default=True)
+    # max_uses — сколько раз промокод можно использовать (None = без лимита);
+    # used_count — сколько раз уже использован.
+    max_uses = Column(Integer, nullable=True)
+    used_count = Column(Integer, default=0, nullable=False, server_default="0")
     created_at = Column(DateTime, default=datetime.now)
 
 
@@ -182,6 +186,10 @@ async def init_db():
             await conn.execute(text("ALTER TABLE promo_codes ADD COLUMN target_audience VARCHAR(20) DEFAULT 'all'"))
         if "tariff_ids" not in p_cols:
             await conn.execute(text("ALTER TABLE promo_codes ADD COLUMN tariff_ids VARCHAR(255) DEFAULT ''"))
+        if "max_uses" not in p_cols:
+            await conn.execute(text("ALTER TABLE promo_codes ADD COLUMN max_uses INTEGER"))
+        if "used_count" not in p_cols:
+            await conn.execute(text("ALTER TABLE promo_codes ADD COLUMN used_count INTEGER DEFAULT 0"))
         s_cols = [r[1] for r in (await conn.execute(text("PRAGMA table_info(rtu_slots)"))).fetchall()]
         if "spot_label" not in s_cols:
             await conn.execute(text("ALTER TABLE rtu_slots ADD COLUMN spot_label VARCHAR(50)"))
