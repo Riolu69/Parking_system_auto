@@ -359,8 +359,8 @@ async def grant_access_by_tariff(session: AsyncSession, user_id: int, tariff: Ta
         slot.valid_until = calc_valid_until(tariff, slot.valid_until)
         slot.notified_expiring = False
         if slot.status in ("active", "pending_add"):
-            # Ячейка уже закреплена за клиентом: команду добавления не дублируем.
-            # Если она ещё не подтверждена модемом (pending_add), воркер дошлёт её из очереди.
+            # Номер уже записан в шлагбауме (или ждёт подтверждения модемом):
+            # повторно SMS на добавление не шлём — продлеваем только срок.
             pass
         elif slot.status == "pending_del":
             del_qs = (await session.execute(
@@ -426,6 +426,15 @@ async def confirm_order(session: AsyncSession, order_id: int) -> tuple[RtuSlot, 
         raise ValueError("Заказ уже подтверждён")
 
     order.status = "paid"
+    # Счётчик применений промокода увеличиваем только при подтверждении оплаты,
+    # а не при создании заявки — брошенные заявки не должны съедать лимит.
+    if order.promo_code:
+        promo_res = await session.execute(
+            select(PromoCode).where(PromoCode.code == order.promo_code)
+        )
+        promo = promo_res.scalar_one_or_none()
+        if promo:
+            promo.used_count = (promo.used_count or 0) + 1
     target_until = None
     if order.vehicle:
         was_active = bool(order.vehicle.valid_until and order.vehicle.valid_until > datetime.now())
