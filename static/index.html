@@ -1994,7 +1994,10 @@
         free: 'Не активен'
       };
       document.getElementById('users-body').innerHTML = filtered.map(u => {
-        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${escapeHtml(v.plate)}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${jsArg(v.spot)}')">Место ${escapeHtml(v.spot)}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${escapeHtml(v.plate)}" onclick="admRevokeVehicle(${v.id}, '${jsArg(v.plate)}')">×</button></span></div>`).join('') || '—';
+        // Продление срока — только в колонке «Действие» (Яч. +1д / Яч. +30д).
+        // В строке авто оставляем лишь управление местом и сброс оплаты этого авто,
+        // иначе одни и те же кнопки дублируются в двух местах.
+        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${escapeHtml(v.plate)}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${jsArg(v.spot)}')">Место ${escapeHtml(v.spot)}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${escapeHtml(v.plate)}" onclick="admRevokeVehicle(${v.id}, '${jsArg(v.plate)}')">×</button></span></div>`).join('') || '—';
         let slotHtml = '<span class="adm-meta">Нет доступа</span>';
         if (u.slot) {
           const stLabel = stMap[u.slot.status] || u.slot.status;
@@ -2020,24 +2023,36 @@
     }
 
     function renderQrs(botUser) {
-      const siteUrl = window.location.origin;
-      const siteQr = `/api/qr?data=${encodeURIComponent(siteUrl)}`;
+      const box = document.getElementById('qr-box');
+      if (!box) return;
+      // Абсолютная ссылка обязательна: относительный /api/qr сломается,
+      // если страницу открыли с другого хоста/порта.
+      const origin = window.location.origin;
+      const qrUrl = (text) => `${origin}/api/qr?data=${encodeURIComponent(text)}`;
+      const siteQr = qrUrl(origin);
       let html = `<div class="qr-item">
         <img src="${siteQr}" alt="QR Сайт" />
-        <b>Оплата парковки (Сайт)</b><br><small>${siteUrl}</small>
+        <b>Оплата парковки (Сайт)</b><br><small>${escapeHtml(origin)}</small>
         <div style="margin-top:10px;"><a class="btn btn-sm btn-secondary no-print" href="${siteQr}" download="qr_parking_site.svg">Скачать SVG</a></div>
       </div>`;
-      if (botUser) {
-        const botName = botUser.replace(/^@/, '');
+      const botName = String(botUser || '').trim().replace(/^@/, '');
+      if (botName) {
         const botUrl = 'https://t.me/' + botName;
-        const botQr = `/api/qr?data=${encodeURIComponent(botUrl)}`;
+        const botQr = qrUrl(botUrl);
         html += `<div class="qr-item">
           <img src="${botQr}" alt="QR Бот" />
-          <b>Telegram-бот парковки</b><br><small>@${botName}</small>
+          <b>Telegram-бот парковки</b><br><small>@${escapeHtml(botName)}</small>
           <div style="margin-top:10px;"><a class="btn btn-sm btn-secondary no-print" href="${botQr}" download="qr_parking_bot.svg">Скачать SVG</a></div>
         </div>`;
+      } else {
+        // Юзернейм бота не задан в настройках — говорим об этом прямо,
+        // а не оставляем пустое место без объяснения.
+        html += `<div class="qr-item">
+          <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12px;text-align:center;padding:8px;">Укажите юзернейм бота в настройках</div>
+          <b>Telegram-бот парковки</b><br><small>—</small>
+        </div>`;
       }
-      document.getElementById('qr-box').innerHTML = html;
+      box.innerHTML = html;
     }
 
     // --- Хелперы для админки: один упавший запрос не должен ломать всю страницу ---
@@ -2066,6 +2081,29 @@
     function renderEmptyTable(tbodyId, colspan, text) {
       const el = document.getElementById(tbodyId);
       if (el) el.innerHTML = `<tr><td colspan="${colspan}" style="color:var(--muted)">${escapeHtml(text)}</td></tr>`;
+    }
+
+    // Кэш публичных настроек: нужен как запасной источник для админки,
+    // если /api/admin/settings почему-то недоступен (500/403/таймаут).
+    let publicBotUsername = '';
+    let publicDocsLoaded = false;
+
+    async function fillDocsFromPublic() {
+      if (publicDocsLoaded) return;
+      try {
+        const res = await fetchJson('/api/settings', {cache: 'no-store'});
+        if (!res.ok || !res.data) return;
+        const d = res.data;
+        publicBotUsername = d.bot_username || '';
+        // Не затираем то, что админ уже успел ввести вручную.
+        if (!document.getElementById('set-desc-text')?.value) setValue('set-desc-text', d.description_text);
+        if (!document.getElementById('set-contract-text')?.value) setValue('set-contract-text', d.contract_text);
+        if (!document.getElementById('set-privacy-text')?.value) setValue('set-privacy-text', d.privacy_text);
+        if (!document.getElementById('set-bot-user')?.value) setValue('set-bot-user', publicBotUsername);
+        publicDocsLoaded = true;
+      } catch (e) {
+        // Тихо игнорируем: это лишь резервный путь.
+      }
     }
 
     async function loadAdmin() {
@@ -2103,8 +2141,10 @@
           : '<span style="color:var(--danger)">Нет связи</span>';
       } else { note('статистика', sRes); }
 
-      const cfg = cfgRes.data || {};
-      if (cfgRes.ok) {
+      // Настройки: даже если запрос упал, блоки камер/QR/оферты должны отрисоваться.
+      // Раньше они были внутри `if (cfgRes.ok)`, поэтому один 500 оставлял их пустыми.
+      const cfg = (cfgRes.ok && cfgRes.data) ? cfgRes.data : null;
+      if (cfg) {
         setValue('set-sbp-phone', cfg.sbp_phone);
         renderBotAdminCells(cfg.bot_admin_ids ?? '');
         renderAdminCameras(cfg.cameras);
@@ -2117,8 +2157,17 @@
         setValue('set-desc-text', cfg.description_text);
         setValue('set-contract-text', cfg.contract_text);
         setValue('set-privacy-text', cfg.privacy_text);
-        renderQrs(cfg.bot_username);
-      } else { note('настройки', cfgRes); }
+      } else {
+        note('настройки', cfgRes);
+        // Формы не должны оставаться пустыми и не должны затирать данные при сохранении.
+        if (!document.getElementById('bot-admin-cells')?.children.length) renderBotAdminCells('');
+        if (!document.getElementById('adm-cams-list')?.children.length) renderAdminCameras([]);
+        // Подставляем то, что видит сам сайт: публичная ручка отдаёт те же тексты и камеры.
+        await fillDocsFromPublic();
+        await fillCamerasFromPublic();
+      }
+      // QR-коды не зависят от настроек: всегда рисуем, бота берём из настроек или публичной ручки.
+      renderQrs(cfg ? cfg.bot_username : publicBotUsername);
 
       if (oRes.ok && Array.isArray(oRes.data)) {
         const stLabels = {pending: 'создана', paid_by_user: 'оплачено клиентом', paid: 'подтверждена', rejected: 'отклонена'};
@@ -3292,6 +3341,19 @@
       const cams = Array.isArray(list) ? list : [];
       box.innerHTML = '';
       cams.forEach((c, idx) => admAddCameraRow(c, idx));
+    }
+
+    // Если админская ручка настроек недоступна, берём камеры отдельной админской ручкой —
+    // иначе форма выглядит так, будто список камер «пропал».
+    async function fillCamerasFromPublic() {
+      const box = document.getElementById('adm-cams-list');
+      if (!box || box.children.length) return;
+      try {
+        const res = await fetchJson('/api/admin/cameras', {headers: adminHeaders(), cache: 'no-store'});
+        if (res.ok && res.data && Array.isArray(res.data.cameras) && res.data.cameras.length) {
+          renderAdminCameras(res.data.cameras);
+        }
+      } catch (e) { /* резервный путь, молча выходим */ }
     }
 
     function admAddCameraRow(cam = null, idx = null) {

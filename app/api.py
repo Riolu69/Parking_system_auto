@@ -887,6 +887,19 @@ async def admin_get_settings():
     return cfg
 
 
+@app.get("/api/admin/cameras", dependencies=[Depends(verify_admin)])
+async def admin_get_cameras():
+    """Список камер для админской формы.
+
+    Отдельная ручка нужна, потому что /api/cameras закрыт оплатой, а
+    /api/admin/settings может быть недоступен — тогда форма камер оставалась пустой.
+    """
+    async with async_session() as session:
+        cfg = await get_app_settings(session)
+    cams = cfg.get("cameras") or []
+    return {"ok": True, "cameras": cams, "count": len(cams)}
+
+
 @app.get("/api/diag", dependencies=[Depends(verify_admin)])
 async def diag():
     """Быстрая диагностика для админки: что реально лежит в базе и настройках.
