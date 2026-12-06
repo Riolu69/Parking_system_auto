@@ -1278,6 +1278,7 @@
             <input id="new-promo-code" placeholder="Код (VIP20)" style="width:130px; text-transform:uppercase;" />
             <input id="new-promo-disc" type="number" inputmode="numeric" placeholder="Скидка %" min="1" max="100" style="width:95px;" />
             <input id="new-promo-date" type="date" title="Действует до" />
+            <input id="new-promo-limit" type="number" inputmode="numeric" placeholder="Лимит (∞)" min="1" title="Сколько раз можно использовать промокод. Пусто — без ограничения." style="width:110px;" />
             <select id="new-promo-aud" class="inline-inp" style="width:150px;">
               <option value="all">Все клиенты</option>
               <option value="new">Только новые</option>
@@ -1292,7 +1293,7 @@
           <div id="adm-promo-msg" class="msg"></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Промокод</th><th>Скидка</th><th>До</th><th>Клиенты</th><th>Тарифы (пусто = все)</th><th></th></tr></thead>
+              <thead><tr><th>Промокод</th><th>Скидка</th><th>До</th><th>Лимит</th><th>Использ.</th><th>Аудитория</th><th>Тарифы (пусто = все)</th><th></th></tr></thead>
               <tbody id="promos-body"></tbody>
             </table>
           </div>
@@ -2088,6 +2089,44 @@
     let publicBotUsername = '';
     let publicDocsLoaded = false;
 
+    // Тарифы нужны в двух местах админки: в таблице тарифов и в галочках
+    // выбора тарифов для промокодов. Поэтому держим их в общей переменной.
+    let admTariffs = [];
+
+    /**
+     * Рисует галочки выбора тарифов.
+     * @param {string} boxId  id контейнера, куда вставляем
+     * @param {string} cls    класс чекбокса (new-pt-chk для нового промокода,
+     *                        pt-chk-{id} для существующего)
+     * @param {number[]} checkedIds  id тарифов, которые должны быть отмечены
+     */
+    function renderTariffCheckboxes(boxId, cls, checkedIds) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const active = admTariffs.filter(t => t.is_active);
+      if (!active.length) {
+        box.innerHTML = '<span style="color:var(--muted)">Сначала добавьте тарифы в разделе «Тарифы и цены»</span>';
+        return;
+      }
+      const marked = new Set((checkedIds || []).map(Number));
+      box.innerHTML = active.map(t => `
+        <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:9px;background:var(--card-elev);border:1px solid var(--border);cursor:pointer;">
+          <input type="checkbox" class="${cls}" value="${t.id}" ${marked.has(Number(t.id)) ? 'checked' : ''} style="width:auto;">
+          <span>${escapeHtml(t.name)}</span>
+          <span style="color:var(--muted);font-size:11px;">${t.price} ₽ / ${t.days} дн.</span>
+        </label>`).join('');
+    }
+
+    // Галочки для нового промокода
+    function renderNewPromoTariffs() {
+      renderTariffCheckboxes('new-promo-tariffs', 'new-pt-chk', []);
+    }
+
+    // Галочки в строке существующего промокода
+    function renderPromoRowTariffs(promoId, tariffIds) {
+      renderTariffCheckboxes(`promo-tariffs-${promoId}`, `pt-chk-${promoId}`, tariffIds || []);
+    }
+
     async function fillDocsFromPublic() {
       if (publicDocsLoaded) return;
       try {
@@ -2188,8 +2227,10 @@
       </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Заявок пока нет</td></tr>';
       } else { note('заявки', oRes); }
 
-      const admTariffs = Array.isArray(tRes.data) ? tRes.data : [];
+      // admTariffs — глобальная переменная (объявлена выше), её читает
+      // рендер галочек выбора тарифов для промокодов.
       if (tRes.ok) {
+        admTariffs = Array.isArray(tRes.data) ? tRes.data : [];
         const tEl = document.getElementById('tariffs-body');
         if (tEl) tEl.innerHTML = admTariffs.map(t => `<tr>
           <td><input class="inline-inp" id="t-name-${t.id}" value="${escapeHtml(t.name)}"></td>
@@ -2203,20 +2244,35 @@
           </td>
         </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Тарифов пока нет</td></tr>';
       } else { note('тарифы', tRes); }
+      // Галочки выбора тарифов для НОВОГО промокода — рисуем после тарифов.
+      renderNewPromoTariffs();
 
       if (pRes.ok && Array.isArray(pRes.data)) {
         const pEl = document.getElementById('promos-body');
         if (pEl) pEl.innerHTML = pRes.data.map(p => `<tr>
-          <td><code>${escapeHtml(p.code)}</code></td>
-          <td><input class="inline-inp" id="p-disc-${p.id}" type="number" inputmode="numeric" value="${p.discount_percent}" style="width:80px;"></td>
-          <td><input class="inline-inp" id="p-until-${p.id}" value="${escapeHtml(p.valid_until || '')}" placeholder="ГГГГ-ММ-ДД" style="width:120px;"></td>
-          <td><input class="inline-inp" id="p-limit-${p.id}" type="number" inputmode="numeric" value="${p.max_uses ?? ''}" placeholder="∞" style="width:80px;"></td>
-          <td>${escapeHtml(p.used_count ?? 0)}</td>
+          <td><input class="inline-inp" id="pc-${p.id}" value="${escapeHtml(p.code)}" style="width:110px;"></td>
+          <td><input class="inline-inp" id="pd-${p.id}" type="number" inputmode="numeric" value="${p.discount_percent}" style="width:80px;"></td>
+          <td><input class="inline-inp" id="pv-${p.id}" value="${escapeHtml(p.valid_until || '')}" placeholder="ГГГГ-ММ-ДД" style="width:120px;"></td>
+          <td><input class="inline-inp" id="pl-${p.id}" type="number" inputmode="numeric" value="${p.max_uses ?? ''}" placeholder="∞" style="width:80px;"></td>
+          <td><input class="inline-inp" id="pu-${p.id}" type="number" inputmode="numeric" value="${p.used_count ?? 0}" style="width:70px;"></td>
+          <td>
+            <select class="inline-inp" id="pa-${p.id}" style="width:130px;">
+              <option value="all" ${(p.target_audience || 'all') === 'all' ? 'selected' : ''}>Все клиенты</option>
+              <option value="new" ${p.target_audience === 'new' ? 'selected' : ''}>Только новые</option>
+              <option value="existing" ${p.target_audience === 'existing' ? 'selected' : ''}>Только старые</option>
+            </select>
+          </td>
+          <td><div class="chk-wrap" id="promo-tariffs-${p.id}"></div></td>
           <td style="white-space:nowrap;">
             <button class="btn btn-sm btn-acc" onclick="savePromo(${p.id})">Сохранить</button>
             <button class="btn btn-sm btn-del" onclick="deletePromo(${p.id})">×</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Промокодов пока нет</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Промокодов пока нет</td></tr>';
+        // Галочки тарифов рисуем после вставки строк: контейнеры должны
+        // уже существовать в DOM, а тарифы — быть загружены.
+        if (pRes.ok && Array.isArray(pRes.data)) {
+          pRes.data.forEach(p => renderPromoRowTariffs(p.id, p.tariff_ids || []));
+        }
       } else { note('промокоды', pRes); }
 
       allUsers = (uRes.ok && Array.isArray(uRes.data)) ? uRes.data : [];
@@ -2426,6 +2482,9 @@
         valid_until: document.getElementById('new-promo-date').value || null,
         target_audience: document.getElementById('new-promo-aud').value,
         tariff_ids: tIds,
+        max_uses: (document.getElementById('new-promo-limit')?.value.trim())
+          ? (parseInt(document.getElementById('new-promo-limit').value, 10) || null) : null,
+        used_count: 0,
       };
       const r = await fetch('/api/admin/promos', {
         method: 'POST', headers: {'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass()}, body: JSON.stringify(body),
@@ -2447,14 +2506,17 @@
 
     async function savePromo(id) {
       const tIds = Array.from(document.querySelectorAll(`.pt-chk-${id}:checked`)).map(el => parseInt(el.value, 10));
+      const limitRaw = document.getElementById(`pl-${id}`)?.value.trim();
       await fetch(`/api/admin/promos/${id}`, {
         method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass()},
         body: JSON.stringify({
           code: document.getElementById(`pc-${id}`).value.trim(),
           discount_percent: parseInt(document.getElementById(`pd-${id}`).value, 10) || 0,
           valid_until: document.getElementById(`pv-${id}`).value || null,
-          target_audience: document.getElementById(`pa-${id}`).value,
+          target_audience: document.getElementById(`pa-${id}`)?.value || 'all',
           tariff_ids: tIds,
+          max_uses: limitRaw ? (parseInt(limitRaw, 10) || null) : null,
+          used_count: parseInt(document.getElementById(`pu-${id}`)?.value, 10) || 0,
         }),
       });
       loadAdmin();
