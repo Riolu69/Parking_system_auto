@@ -1567,6 +1567,19 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Значение для подстановки внутрь inline-обработчика (onclick="f('...')").
+    // escapeHtml защищает только HTML-контекст: апостроф превращается в &#39;,
+    // который браузер раскрывает обратно в кавычку уже ПОСЛЕ разбора атрибута,
+    // из-за чего номер вида `12'34` ломал обработчик. Здесь дополнительно
+    // экранируем обратный слэш и кавычки для JS-строки и сам атрибут.
+    function jsArg(value) {
+      const s = String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, ' ');
+      return escapeHtml(s);
+    }
+
     function safeHttpUrl(value) {
       if (!value) return '';
       try {
@@ -1676,7 +1689,7 @@
     async function loadFreeSpots() {
       const numEl = document.getElementById('free-spots-num');
       try {
-        const r = await fetch('/api/settings');
+        const r = await fetch('/api/settings', {cache: 'no-store'});
         if (!r.ok) return;
         const d = await r.json();
         if (numEl && typeof d.free_spots === 'number') {
@@ -1693,9 +1706,15 @@
         const descCard = document.getElementById('parking-desc-card');
         const descText = document.getElementById('parking-desc-text');
         const cEl = document.getElementById('contract-text');
-        if (cEl && (d.contract_text || '').trim()) cEl.textContent = formatLegalText(d.contract_text);
+        if (cEl && (d.contract_text || '').trim()) {
+          cEl.textContent = formatLegalText(d.contract_text);
+          cEl.dataset.loaded = '1';
+        }
         const pEl = document.getElementById('privacy-text');
-        if (pEl && (d.privacy_text || '').trim()) pEl.textContent = formatLegalText(d.privacy_text);
+        if (pEl && (d.privacy_text || '').trim()) {
+          pEl.textContent = formatLegalText(d.privacy_text);
+          pEl.dataset.loaded = '1';
+        }
         if (descCard && descText) {
           if (d.description_enabled && (d.description_text || '').trim()) {
             renderParkingDescription(descText, d.description_text);
@@ -1866,7 +1885,7 @@
             <div>СБП: <b>${escapeHtml(p.sbp_phone || '')}</b> (${escapeHtml(p.sbp_bank || '')})</div>
             <div style="color:var(--muted); margin-bottom:6px;">Получатель: ${escapeHtml(p.sbp_recipient || '')}</div>
             <div class="pay-actions">
-              <button class="btn btn-sm btn-secondary" onclick="copyText('${escapeHtml(p.sbp_phone || '')}', this)">Скопировать номер</button>
+              <button class="btn btn-sm btn-secondary" onclick="copyText('${jsArg(p.sbp_phone || '')}', this)">Скопировать номер</button>
               <button class="btn btn-sm btn-ok" onclick="markUserPaid(${escapeHtml(data.order_id)}, this)">Я оплатил</button>
             </div>
           `;
@@ -1970,7 +1989,7 @@
         free: 'Не активен'
       };
       document.getElementById('users-body').innerHTML = filtered.map(u => {
-        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${escapeHtml(v.plate)}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${v.spot}')">Место ${escapeHtml(v.spot)}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${escapeHtml(v.plate)}" onclick="admRevokeVehicle(${v.id}, '${v.plate}')">×</button></span></div>`).join('') || '—';
+        const cars = (u.vehicles || []).map(v => `<div class="adm-car-row"><b>${escapeHtml(v.plate)}</b> ${v.spot ? `<span class="adm-spot-tag" style="cursor:pointer;margin-left:0;" title="Изменить место" onclick="xsvcSetVehicleSpot(${v.id}, '${jsArg(v.spot)}')">Место ${escapeHtml(v.spot)}</span>` : `<button class="adm-btn adm-btn-spot" style="height:22px;padding:0 8px;font-size:11px;" onclick="xsvcSetVehicleSpot(${v.id}, '')">+ место</button>`} <span class="adm-meta" style="margin-top:0;">${v.valid_until ? 'до ' + v.valid_until : 'не оплачена'}</span> <span style="display:inline-flex;gap:4px;margin-left:auto;"><button class="adm-btn" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 1 дн." onclick="admGrantVehicle(${v.id}, 1)">+1д</button><button class="adm-btn adm-btn-ok" style="height:22px;padding:0 7px;font-size:11px;" title="Продлить оплату авто ${escapeHtml(v.plate)} на 30 дн." onclick="admGrantVehicle(${v.id}, 30)">+30д</button><button class="adm-btn adm-btn-del" style="height:22px;width:22px;margin-left:0;font-size:12px;" title="Сбросить оплату авто ${escapeHtml(v.plate)}" onclick="admRevokeVehicle(${v.id}, '${jsArg(v.plate)}')">×</button></span></div>`).join('') || '—';
         let slotHtml = '<span class="adm-meta">Нет доступа</span>';
         if (u.slot) {
           const stLabel = stMap[u.slot.status] || u.slot.status;
@@ -1979,7 +1998,6 @@
             <div class="adm-meta">#${u.slot.number} · до ${u.slot.valid_until || '—'}</div>
           `;
         }
-        const spotBtn = '';
         return `<tr>
           <td>${escapeHtml(u.id)}</td>
           <td><b>+${escapeHtml(u.phone)}</b></td>
@@ -1989,7 +2007,6 @@
             <div class="adm-actions">
               <button class="adm-btn" title="Продлить ячейку RTU на 1 дн." onclick="adminGrant(${u.id}, 1)">Яч. +1д</button>
               <button class="adm-btn adm-btn-ok" title="Продлить ячейку RTU на 30 дн." onclick="adminGrant(${u.id}, 30)">Яч. +30д</button>
-              ${spotBtn}
               <button class="adm-btn adm-btn-del" title="Отключить номер в RTU5024" onclick="adminRevoke(${u.id})">×</button>
             </div>
           </td>
@@ -2023,7 +2040,7 @@
       const headers = {'X-Admin-Password': pass};
       const [sRes, cfgRes, oRes, pRes, uRes, qRes, tRes] = await Promise.all([
         fetch('/api/admin/stats', {headers}),
-        fetch('/api/settings'),
+        fetch('/api/admin/settings', {headers}),
         fetch('/api/admin/orders', {headers}),
         fetch('/api/admin/promos', {headers}),
         fetch('/api/admin/users', {headers}),
@@ -2044,8 +2061,9 @@
         : '<span style="color:var(--danger)">Нет связи</span>';
 
       const cfg = await cfgRes.json();
-      document.getElementById('set-sbp-phone').value = cfg.sbp_phone;
-      renderBotAdminCells(cfg.bot_admin_ids ?? cfg.admin_ids ?? '');
+      if (!cfgRes.ok) { document.getElementById('adm-err').textContent = 'Не удалось загрузить настройки'; return; }
+      document.getElementById('set-sbp-phone').value = cfg.sbp_phone ?? '';
+      renderBotAdminCells(cfg.bot_admin_ids ?? '');
       renderAdminCameras(cfg.cameras);
       document.getElementById('set-sbp-bank').value = cfg.sbp_bank;
       document.getElementById('set-sbp-rec').value = cfg.sbp_recipient;
@@ -2820,7 +2838,7 @@
         <div>СБП: <b>${escapeHtml(p.sbp_phone || '')}</b> (${escapeHtml(p.sbp_bank || '')})</div>
         <div style="color:var(--muted);margin-bottom:6px;">Получатель: ${escapeHtml(p.sbp_recipient || '')}</div>
         <div class="pay-actions">
-          <button class="btn btn-sm btn-secondary" onclick="copyText('${escapeHtml(p.sbp_phone || '')}', this)">Скопировать номер</button>
+          <button class="btn btn-sm btn-secondary" onclick="copyText('${jsArg(p.sbp_phone || '')}', this)">Скопировать номер</button>
           <button class="btn btn-sm btn-ok" onclick="xsvcMarkPaid(${escapeHtml(data.order_id)}, this)">Я оплатил</button>
         </div>
       `;
@@ -2844,22 +2862,6 @@
       const val = prompt('Введите номер парковочного места для этой машины (пусто — очистить):', currentSpot || '');
       if (val === null) return;
       const r = await fetch('/api/admin/vehicles/' + vehicleId + '/spot', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
-        body: JSON.stringify({ spot: val.trim() })
-      });
-      if (!r.ok) {
-        const err = await r.json().catch(() => ({}));
-        alert(err.detail || 'Ошибка сохранения места');
-        return;
-      }
-      loadAdmin();
-    }
-
-    async function xsvcSetSpot(userId, currentSpot) {
-      const val = prompt('Введите номер парковочного места (оставьте пустым чтобы очистить):', currentSpot || '');
-      if (val === null) return;
-      const r = await fetch('/api/admin/users/' + userId + '/spot', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass() },
         body: JSON.stringify({ spot: val.trim() })
@@ -3076,6 +3078,9 @@
     function openContractModal() {
       const modal = document.getElementById('contract-modal');
       const bodyEl = document.getElementById('contract-text');
+      // Если текст договора ещё не подгрузился с сервера — дозагружаем,
+      // чтобы клиент не «принимал» пустой документ.
+      if (bodyEl && bodyEl.dataset.loaded !== '1') loadFreeSpots();
       modal.classList.remove('hidden');
       syncModalScrollLock();
       if (bodyEl) bodyEl.scrollTop = 0;
@@ -3132,6 +3137,7 @@
     function openPrivacyModal() {
       const modal = document.getElementById('privacy-modal');
       const bodyEl = document.getElementById('privacy-text');
+      if (bodyEl && bodyEl.dataset.loaded !== '1') loadFreeSpots();
       if (bodyEl) bodyEl.scrollTop = 0;
       if (modal) modal.classList.remove('hidden');
       syncModalScrollLock();
@@ -3156,6 +3162,8 @@
       if (box) box.classList.toggle('hidden');
     }
 
+    // Заглушки камер. Источник правды — DEFAULT_CAMERAS в app/services.py;
+    // здесь они нужны только для админской формы, когда список камер ещё пуст.
     const DEFAULT_CCTV_STUBS = [
       { id: "cam1", name: "Камера 1", location: "Въезд и шлагбаум", stream_url: "" },
       { id: "cam2", name: "Камера 2", location: "Центральный проезд", stream_url: "" },
@@ -3186,7 +3194,11 @@
           body.innerHTML = `<p class="err">${escapeHtml(data.detail || "Видеонаблюдение доступно только при активном оплаченном доступе.")}</p>`;
           return;
         }
-        const cams = Array.isArray(data.cameras) && data.cameras.length ? data.cameras : DEFAULT_CCTV_STUBS;
+        const cams = Array.isArray(data.cameras) && data.cameras.length ? data.cameras : [];
+        if (!cams.length) {
+          body.innerHTML = '<p class="muted">Камеры ещё не настроены администратором.</p>';
+          return;
+        }
         body.innerHTML = cams.map(c => {
           const url = safeHttpUrl((c.stream_url || "").trim());
           const player = url
@@ -3209,9 +3221,9 @@
     function renderAdminCameras(list) {
       const box = document.getElementById('adm-cams-list');
       if (!box) return;
-      const cams = Array.isArray(list) && list.length
-        ? list
-        : DEFAULT_CCTV_STUBS.map(c => ({ ...c }));
+      // Пустой список — нормальное состояние (камеры ещё не заведены):
+      // показываем пустую форму, а не выдуманные камеры-заглушки.
+      const cams = Array.isArray(list) ? list : [];
       box.innerHTML = '';
       cams.forEach((c, idx) => admAddCameraRow(c, idx));
     }
@@ -3317,6 +3329,18 @@
     loadFreeSpots();
     xsvcLoadPublic();
     syncSbpFieldsVisibility();
+
+    // Счётчик свободных мест раньше запрашивался один раз при загрузке и «замерзал».
+    // Обновляем раз в 60 сек, но только когда вкладка активна и не открыта админка.
+    const FREE_SPOTS_POLL_MS = 60000;
+    setInterval(() => {
+      if (document.hidden) return;
+      if (window.location.pathname === '/admin' || window.location.hash === '#admin') return;
+      loadFreeSpots();
+    }, FREE_SPOTS_POLL_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadFreeSpots();
+    });
   </script>
   <div id="contract-modal" class="modal-bg hidden" onclick="if(event.target===this) closeContractModal()">
     <div class="modal-card wide">
@@ -3324,20 +3348,7 @@
         <h2>Договор аренды (публичная оферта)</h2>
         <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closeContractModal()">×</button>
       </div>
-      <div class="contract-body" id="contract-text" onscroll="checkContractReadState()">1. Общие положения
-Настоящий документ является публичной офертой и определяет порядок предоставления доступа на парковку и размещения транспортного средства (ТС) Пользователя на условиях выбранного тарифа.
-
-2. Предмет договора
-Исполнитель предоставляет Пользователю право проезда через шлагбаум (по номеру телефона) и размещения ТС на территории парковки в пределах оплаченного периода, а Пользователь обязуется оплатить услуги и соблюдать правила парковки.
-
-3. Порядок оформления и оплаты
-Оформление заявки производится через сайт или Telegram-бота с указанием номера телефона и государственного регистрационного знака ТС. Доступ активируется после подтверждения оплаты.
-
-4. Права и обязанности сторон
-Пользователю запрещается передавать доступ третьим лицам, блокировать проезд и нарушать правила внутреннего распорядка территории. При истечении оплаченного срока доступ может быть приостановлен автоматически.
-
-5. Персональные данные и реквизиты
-Отправляя данные при оформлении пропуска, Пользователь даёт согласие на их обработку для обеспечения работы сервиса и связи по вопросам обслуживания. Актуальные реквизиты получателя платежа отображаются на этапе оплаты.</div>
+      <div class="contract-body" id="contract-text" onscroll="checkContractReadState()">Загрузка текста договора…</div>
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <span id="contract-read-status" style="font-size:12px; color:var(--muted);">Пролистайте до конца и подождите 10 сек</span>
         <div style="display:flex; gap:8px;">
@@ -3354,14 +3365,7 @@
         <h2>Политика конфиденциальности</h2>
         <button type="button" class="modal-close" aria-label="Закрыть" title="Закрыть" onclick="closePrivacyModal()">×</button>
       </div>
-      <div class="contract-body" id="privacy-text">1. Общие положения
-Настоящая Политика конфиденциальности определяет порядок обработки и защиты персональных данных пользователей сервиса парковки в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».
-
-2. Состав обрабатываемых данных
-При оформлении пропуска и обращении в поддержку могут обрабатываться номер телефона, государственный регистрационный знак транспортного средства, марка/модель автомобиля, данные Telegram-аккаунта и сведения об оплатах.
-
-3. Цели и порядок обработки
-Данные используются исключительно для предоставления доступа через шлагбаум, учёта парковочных мест и заявок, информирования пользователя и связи по вопросам работы парковки.</div>
+      <div class="contract-body" id="privacy-text">Загрузка текста политики…</div>
       <div style="margin-top:14px; display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-sm btn-secondary" onclick="closePrivacyModal()">Закрыть</button>
       </div>
