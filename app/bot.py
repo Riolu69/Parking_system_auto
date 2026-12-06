@@ -21,9 +21,26 @@ from app.services import (
     queue_open_gate, get_finance_stats, mark_vehicle_overstay, has_active_parking_access
 )
 
-bot = Bot(token=settings.BOT_TOKEN, session=(AiohttpSession(proxy=settings.BOT_PROXY) if settings.BOT_PROXY else None))
-dp = Dispatcher()
+def _make_bot() -> Bot | None:
+    """Бот создаётся только при валидном токене.
+
+    Без токена приложение должно работать в веб-режиме: раньше aiogram падал
+    прямо на импорте модуля и сайт не поднимался вообще.
+    """
+    token = (settings.BOT_TOKEN or "").strip()
+    if not token:
+        logger.warning("BOT_TOKEN не задан — Telegram-бот отключён, работает только веб-интерфейс.")
+        return None
+    try:
+        return Bot(token=token, session=(AiohttpSession(proxy=settings.BOT_PROXY) if settings.BOT_PROXY else None))
+    except Exception as e:  # TokenValidationError и прочие ошибки конфигурации
+        logger.error(f"BOT_TOKEN некорректен — Telegram-бот отключён: {e}")
+        return None
+
+
 logger = logging.getLogger("uvicorn")
+bot = _make_bot()
+dp = Dispatcher()
 
 MENU_BUTTONS = {
     "Мой статус", "Выбрать тариф / Оплатить", "Ввести промокод",
@@ -82,6 +99,8 @@ async def kb_tariffs(discount: int = 0, promo_tariff_ids: list[int] | None = Non
 
 
 async def notify_admins_text(text: str):
+    if bot is None:
+        return
     for aid in settings.admin_ids:
         try:
             await bot.send_message(aid, text)
@@ -90,6 +109,8 @@ async def notify_admins_text(text: str):
 
 
 async def send_db_backup_to_admins():
+    if bot is None:
+        return
     db_path = "parking.db"
     if not os.path.exists(db_path):
         return
@@ -102,6 +123,8 @@ async def send_db_backup_to_admins():
 
 
 async def broadcast_to_users(text: str) -> int:
+    if bot is None:
+        return 0
     async with async_session() as session:
         res = await session.execute(select(User.telegram_id).where(User.telegram_id != None))
         tg_ids = [r[0] for r in res.all()]
@@ -129,6 +152,8 @@ async def notify_admins_order(order: Order):
         InlineKeyboardButton(text="Подтвердить", callback_data=f"adm_ok:{order.id}"),
         InlineKeyboardButton(text="Отклонить", callback_data=f"adm_rej:{order.id}"),
     ]])
+    if bot is None:
+        return
     for aid in settings.admin_ids:
         try:
             await bot.send_message(aid, text, reply_markup=kb)
@@ -137,7 +162,7 @@ async def notify_admins_order(order: Order):
 
 
 async def notify_user_activated(telegram_id: int | None, slot_number: int, valid_until: datetime | None):
-    if not telegram_id:
+    if not telegram_id or bot is None:
         return
     until = valid_until.strftime("%d.%m.%Y %H:%M") if valid_until else "—"
     try:
@@ -150,6 +175,8 @@ async def notify_user_activated(telegram_id: int | None, slot_number: int, valid
 
 
 async def notify_user_expiring(telegram_id: int, valid_until: datetime):
+    if bot is None:
+        return
     until = valid_until.strftime("%d.%m.%Y %H:%M")
     try:
         await bot.send_message(
@@ -375,7 +402,11 @@ async def on_car_pay_pick(callback: CallbackQuery, state: FSMContext):
 
 
 def _get_offer_url() -> str:
-    base = (getattr(settings, "WEBAPP_URL", "") or "https://parking.vonline.net.ru").rstrip("/")
+    base = (settings.public_base_url or "").rstrip("/")
+    if not base:
+        # Без настроенного публичного адреса кнопка-ссылка на оферту не работает корректно.
+        logger.warning("PUBLIC_BASE_URL/WEBAPP_URL не заданы — ссылка на оферту будет недоступна.")
+        return ""
     return f"{base}/offer"
 
 
@@ -407,15 +438,16 @@ async def on_tariff_click(callback: CallbackQuery, state: FSMContext):
     promo_line = f"\nПромокод: {order.promo_code} (-{order.discount_percent}%)" if order.promo_code else ""
     desc_line = f"\nОписание: {tariff.description}" if getattr(tariff, "description", "") else ""
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📄 Открыть договор оферты", url=offer_url)],
-        [InlineKeyboardButton(text="✅ Согласен с договором → К оплате", callback_data=f"accept_offer:{order.id}")],
-    ])
+    kb_rows = [[InlineKeyboardButton(text="✅ Согласен с договором → К оплате", callback_data=f"accept_offer:{order.id}")]]
+    if offer_url:
+        kb_rows.insert(0, [InlineKeyboardButton(text="📄 Открыть договор оферты", url=offer_url)])
+    kb = InlineKeyboardMarkup(inline_keyboard=kb_rows)
+    offer_line = f"Перед оплатой ознакомьтесь с договором оферты:\n{offer_url}\n\n" if offer_url else ""
     await callback.message.answer(
         f"Заявка #{order.id}\n"
         f"Тариф: {tariff.name}{desc_line}{promo_line}\n"
         f"К оплате: {order.amount} ₽\n\n"
-        f"Перед оплатой ознакомьтесь с договором оферты:\n{offer_url}\n\n"
+        f"{offer_line}"
         f"Нажимая кнопку ниже, вы подтверждаете согласие с условиями договора.",
         reply_markup=kb,
     )
@@ -435,19 +467,21 @@ async def on_accept_offer(callback: CallbackQuery):
         cfg = await get_app_settings(session)
 
     offer_url = _get_offer_url()
+    offer_line = f"Договор оферты: {offer_url}\n\n" if offer_url else ""
     promo_line = f"\nПромокод: {order.promo_code} (-{order.discount_percent}%)" if order.promo_code else ""
     desc_line = f"\nОписание: {tariff.description}" if (tariff and getattr(tariff, "description", "")) else ""
     tariff_name = tariff.name if tariff else "—"
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📄 Договор оферты", url=offer_url)],
-        [InlineKeyboardButton(text="Я оплатил", callback_data=f"user_paid:{order.id}")],
-    ])
+    kb_rows = [[InlineKeyboardButton(text="Я оплатил", callback_data=f"user_paid:{order.id}")]]
+    if offer_url:
+        kb_rows.insert(0, [InlineKeyboardButton(text="📄 Договор оферты", url=offer_url)])
+    kb = InlineKeyboardMarkup(inline_keyboard=kb_rows)
     await callback.message.edit_text(
         f"Заявка #{order.id}\n"
         f"Тариф: {tariff_name}{desc_line}{promo_line}\n"
         f"К оплате: {order.amount} ₽\n"
         f"Договор оферты: принят ✅\n\n"
+        f"{offer_line}"
         f"Перевод по СБП:\n"
         f"Номер: {cfg['sbp_phone']}\n"
         f"Банк: {cfg['sbp_bank']}\n"
@@ -502,7 +536,7 @@ async def on_admin_reject(callback: CallbackQuery):
         except ValueError as e:
             await callback.answer(str(e), show_alert=True)
             return
-    if order.user and order.user.telegram_id:
+    if order.user and order.user.telegram_id and bot is not None:
         try:
             await bot.send_message(order.user.telegram_id, f"Заявка #{order_id} отклонена администратором.")
         except Exception:
@@ -613,6 +647,8 @@ async def notify_admins_support(text: str, user_tg_id: int | None = None, phone:
         kb = InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="Ответить", callback_data=f"sup_reply:{user_tg_id}")
         ]])
+    if bot is None:
+        return
     for aid in settings.admin_ids:
         try:
             await bot.send_message(aid, msg_text, reply_markup=kb)
@@ -731,6 +767,8 @@ async def notify_admins_expired_vehicle(info: dict):
         InlineKeyboardButton(text="Машина стоит (долг)", callback_data=f"ov_stay:{info['vehicle_id']}"),
         InlineKeyboardButton(text="Уехал", callback_data=f"ov_left:{info['vehicle_id']}"),
     ]])
+    if bot is None:
+        return
     for aid in settings.admin_ids:
         try:
             await bot.send_message(aid, text, reply_markup=kb)

@@ -97,7 +97,7 @@ class Vehicle(Base):
     car_model = Column(String(100), nullable=True)
     valid_until = Column(DateTime, nullable=True)
     spot_label = Column(String(50), nullable=True)
-    overstay_status = Column(String(20), default="none", nullable=False)
+    overstay_status = Column(String(20), default="none", server_default="none", nullable=False)
     debt_since = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.now)
 
@@ -128,7 +128,7 @@ class RtuSlot(Base):
     slot_number = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     valid_until = Column(DateTime, nullable=True)
-    status = Column(String(20), default="free")
+    status = Column(String(20), default="free", server_default="free")
     notified_expiring = Column(Boolean, default=False)
     spot_label = Column(String(50), nullable=True)
 

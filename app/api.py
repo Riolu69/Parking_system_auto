@@ -7,15 +7,16 @@ import segno
 import asyncio
 import csv
 import io
+import json
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from contextlib import asynccontextmanager
 from fastapi.responses import HTMLResponse
 from fastapi import FastAPI, Depends, HTTPException, Header
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
@@ -24,7 +25,7 @@ from app.database import (
     init_db, async_session, User, Vehicle, SmsQueue, Tariff, Order, PromoCode, RtuSlot, ExtraService, ServiceOrder
 )
 from app.services import (
-    has_active_parking_access,
+    has_active_parking_access, is_valid_phone, is_valid_plate,
     normalize_phone, normalize_plate, register_user_and_car, create_order, confirm_order, reject_order,
     grant_access_days, revoke_access, get_next_sms_task, report_sms_task,
     validate_promo_code, parse_tariff_ids, get_app_settings, set_app_settings,
@@ -37,6 +38,10 @@ from app.bot import (
     notify_user_expiring, notify_admins_text, send_db_backup_to_admins, broadcast_to_users, notify_admins_support, notify_admins_expired_vehicle
 )
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = BASE_DIR / "static"
+INDEX_FILE = STATIC_DIR / "index.html"
+
 logger = logging.getLogger("uvicorn")
 
 worker_state = {
@@ -48,6 +53,9 @@ worker_state = {
 
 
 async def run_bot():
+    if bot is None:
+        logger.warning("Telegram-бот не сконфигурирован — работает только веб-интерфейс.")
+        return
     try:
         await bot.delete_webhook(drop_pending_updates=True)
         logger.info("Telegram-бот запущен.")
@@ -108,15 +116,17 @@ async def lifespan(app: FastAPI):
             await t
         except asyncio.CancelledError:
             pass
-    await bot.session.close()
+    if bot is not None:
+        await bot.session.close()
 
 
 app = FastAPI(title="Parking RTU5024 API", lifespan=lifespan)
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 def verify_worker(authorization: str = Header(None)):
-    if not authorization or not secrets.compare_digest(authorization, f"Bearer {settings.WORKER_API_TOKEN}"):
+    expected = f"Bearer {settings.WORKER_API_TOKEN}"
+    if not authorization or not secrets.compare_digest(authorization, expected):
         raise HTTPException(status_code=401, detail="Invalid worker token")
 
 
@@ -130,6 +140,18 @@ def verify_payment_admin(x_payment_password: str = Header(None)):
         raise HTTPException(status_code=403, detail="Неверный пароль раздела платежей")
 
 
+def _check_phone(phone: str) -> str:
+    if not is_valid_phone(phone):
+        raise HTTPException(status_code=400, detail="Укажите корректный номер телефона (+7 XXX XXX-XX-XX)")
+    return normalize_phone(phone)
+
+
+def _check_plate(plate: str) -> str:
+    if not is_valid_plate(plate):
+        raise HTTPException(status_code=400, detail="Укажите корректный госномер автомобиля")
+    return normalize_plate(plate)
+
+
 def parse_date_end(date_str: str | None) -> datetime | None:
     if not date_str:
         return None
@@ -140,12 +162,12 @@ def parse_date_end(date_str: str | None) -> datetime | None:
 
 
 class RegisterReq(BaseModel):
-    phone: str
-    plate_number: str
+    phone: str = Field(max_length=32)
+    plate_number: str = Field(max_length=20)
     tariff_id: int
-    car_model: str | None = None
-    full_name: str | None = None
-    promo_code: str | None = None
+    car_model: str | None = Field(default=None, max_length=100)
+    full_name: str | None = Field(default=None, max_length=100)
+    promo_code: str | None = Field(default=None, max_length=50)
 
 
 class PaymentSettingsReq(BaseModel):
@@ -163,18 +185,18 @@ class PaymentSettingsReq(BaseModel):
 
 
 class SettingsReq(BaseModel):
-    sbp_phone: str
-    sbp_bank: str
-    sbp_recipient: str
-    gate_phone: str
-    bot_username: str = ""
+    sbp_phone: str = Field(default="", max_length=32)
+    sbp_bank: str = Field(default="", max_length=100)
+    sbp_recipient: str = Field(default="", max_length=100)
+    gate_phone: str = Field(default="", max_length=32)
+    bot_username: str = Field(default="", max_length=64)
     max_spots: int = 200
     description_enabled: bool = False
-    description_text: str = ""
-    contract_text: str = ""
-    privacy_text: str = ""
-    bot_admin_ids: str | None = None
-    cameras_json: str | None = None
+    description_text: str = Field(default="", max_length=5000)
+    contract_text: str = Field(default="", max_length=20000)
+    privacy_text: str = Field(default="", max_length=20000)
+    bot_admin_ids: str | None = Field(default=None, max_length=1000)
+    cameras_json: str | None = Field(default=None, max_length=20000)
 
 
 class TariffCreateReq(BaseModel):
@@ -191,10 +213,10 @@ class TariffUpdateReq(TariffCreateReq):
 
 
 class SupportReq(BaseModel):
-    text: str
-    phone: str | None = None
+    text: str = Field(max_length=2000)
+    phone: str | None = Field(default=None, max_length=32)
     telegram_id: int | None = None
-    full_name: str | None = None
+    full_name: str | None = Field(default=None, max_length=100)
 
 
 class PromoReq(BaseModel):
@@ -215,7 +237,7 @@ class RevokeReq(BaseModel):
 
 
 class SpotUpdateReq(BaseModel):
-    spot: str = ""
+    spot: str = Field(default="", max_length=50)
 
 
 class ExtraServiceReq(BaseModel):
@@ -227,9 +249,9 @@ class ExtraServiceReq(BaseModel):
 
 class ServiceOrderReq(BaseModel):
     service_id: int
-    phone: str
-    spot: str = ""
-    comment: str = ""
+    phone: str = Field(max_length=32)
+    spot: str = Field(default="", max_length=50)
+    comment: str = Field(default="", max_length=500)
 
 
 class BroadcastReq(BaseModel):
@@ -246,14 +268,31 @@ class IncomingSmsReq(BaseModel):
     text: str
 
 
+# --- Простое ограничение частоты для публичных ручек (защита от спама в Telegram админов) ---
+_rate_buckets: dict[str, list[float]] = {}
+
+# Верхняя граница количества камер, принимаемых из админки.
+MAX_CAMERAS = 50
+
+
+def _rate_limit(key: str, limit: int, window_sec: int = 300):
+    now = time.time()
+    bucket = [t for t in _rate_buckets.get(key, []) if now - t < window_sec]
+    if len(bucket) >= limit:
+        _rate_buckets[key] = bucket
+        raise HTTPException(status_code=429, detail="Слишком много запросов. Попробуйте позже.")
+    bucket.append(now)
+    _rate_buckets[key] = bucket
+
+
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    return FileResponse(INDEX_FILE)
 
 
 def _extract_default_contract_text() -> str:
     try:
-        raw = Path("static/index.html").read_text(encoding="utf-8")
+        raw = INDEX_FILE.read_text(encoding="utf-8")
         m = re.search(r"Настоящий документ является публичной офертой.*?(?=</textarea>|`;|'\s*\+)", raw, flags=re.S)
         if m:
             txt = m.group(0).replace("\\n", "\n").strip()
@@ -411,16 +450,18 @@ async def offer_page():
 
 @app.get("/admin")
 async def admin_page():
-    return FileResponse("static/index.html")
+    return FileResponse(INDEX_FILE)
 
 
 @app.get("/manifest.json")
 async def manifest():
-    return FileResponse("static/manifest.json")
+    return FileResponse(STATIC_DIR / "manifest.json")
 
 
 @app.get("/api/qr")
 async def api_qr(data: str):
+    if not data or len(data) > 512:
+        raise HTTPException(status_code=400, detail="Параметр data обязателен (до 512 символов)")
     buf = io.BytesIO()
     segno.make(data).save(buf, kind="svg", scale=6, border=2)
     return Response(content=buf.getvalue(), media_type="image/svg+xml")
@@ -431,7 +472,21 @@ async def api_public_settings():
     async with async_session() as session:
         cfg = await get_app_settings(session)
         avail = await get_spots_availability(session)
-        return {**cfg, "free_spots": avail["free_spots"], "used_spots": avail["used_spots"]}
+    # Отдаём только публичные ключи: служебные (bot_admin_ids, cameras, платёжные ключи)
+    # не должны попадать в открытый эндпоинт.
+    public = {
+        "sbp_phone": cfg.get("sbp_phone", ""),
+        "sbp_bank": cfg.get("sbp_bank", ""),
+        "sbp_recipient": cfg.get("sbp_recipient", ""),
+        "gate_phone": cfg.get("gate_phone", ""),
+        "bot_username": cfg.get("bot_username", ""),
+        "max_spots": cfg.get("max_spots", 200),
+        "description_enabled": cfg.get("description_enabled", False),
+        "description_text": cfg.get("description_text", ""),
+        "contract_text": cfg.get("contract_text", ""),
+        "privacy_text": cfg.get("privacy_text", ""),
+    }
+    return {**public, "free_spots": avail["free_spots"], "used_spots": avail["used_spots"]}
 
 
 @app.get("/api/gate-contact.vcf")
@@ -496,13 +551,15 @@ async def api_check_promo(code: str, phone: str | None = None, tariff_id: int | 
 
 @app.post("/api/register")
 async def api_register(data: RegisterReq):
+    _check_phone(data.phone)
+    _check_plate(data.plate_number)
     async with async_session() as session:
         user = await register_user_and_car(
             session,
             phone=data.phone,
             plate_number=data.plate_number,
-            car_model=data.car_model,
-            full_name=data.full_name,
+            car_model=(data.car_model or "").strip() or None,
+            full_name=(data.full_name or "").strip() or None,
         )
         norm_pl = normalize_plate(data.plate_number)
         v_res = await session.execute(
@@ -523,7 +580,15 @@ async def api_register(data: RegisterReq):
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
         cfg = await get_app_settings(session)
-        pay_res = await create_payment_for_order(session, order, return_url="https://parking.vonline.net.ru/")
+        return_url = (settings.public_base_url or "") + "/" if settings.public_base_url else None
+        pay_res = await create_payment_for_order(session, order, return_url=return_url)
+        # Клиенту нужны только реквизиты для ручного перевода по СБП,
+        # поэтому отдаём белый список, а не весь словарь настроек.
+        payment_info = {
+            "sbp_phone": cfg.get("sbp_phone", ""),
+            "sbp_bank": cfg.get("sbp_bank", ""),
+            "sbp_recipient": cfg.get("sbp_recipient", ""),
+        }
         return {
             "ok": True,
             "user_id": user.id,
@@ -532,7 +597,7 @@ async def api_register(data: RegisterReq):
             "promo_code": order.promo_code,
             "discount_percent": order.discount_percent,
             "phone": user.phone,
-            "payment": cfg,
+            "payment": payment_info,
             "pay_provider": pay_res["provider"],
             "payment_url": pay_res["payment_url"],
             "payment_error": pay_res["error"],
@@ -551,8 +616,13 @@ async def api_order_paid_by_user(order_id: int):
 
 
 @app.get("/api/status/{phone}")
-async def api_status(phone: str):
-    norm = normalize_phone(phone)
+async def api_status(phone: str, plate: str | None = None):
+    """Статус клиента.
+
+    Без параметра plate отдаются только служебные данные (статус доступа и срок),
+    а персональные сведения по автомобилям — только при совпадении госномера.
+    """
+    norm = _check_phone(phone)
     async with async_session() as session:
         res = await session.execute(
             select(User)
@@ -564,10 +634,10 @@ async def api_status(phone: str):
         daily_price = await get_daily_tariff_price(session)
         if not user:
             raise HTTPException(status_code=404, detail="Номер не найден")
+        norm_plate = normalize_plate(plate) if plate else ""
+        vehicles = [v for v in user.vehicles if not norm_plate or v.plate_number == norm_plate]
         return {
             "phone": user.phone,
-            "full_name": user.full_name,
-            "gate_phone": cfg["gate_phone"],
             "vehicles": [
                 {
                     "id": v.id,
@@ -579,7 +649,7 @@ async def api_status(phone: str):
                     "debt_amount": calc_vehicle_debt(v, daily_price)[1],
                     "valid_until": v.valid_until.strftime("%d.%m.%Y %H:%M") if v.valid_until else None,
                 }
-                for v in user.vehicles
+                for v in vehicles
             ],
             "slot": {
                 "number": user.slot.slot_number,
@@ -597,7 +667,8 @@ async def api_support(data: SupportReq):
         raise HTTPException(status_code=400, detail="Введите текст сообщения")
     tg_id = data.telegram_id
     phone = normalize_phone(data.phone) if data.phone else ""
-    full_name = data.full_name or ""
+    full_name = (data.full_name or "").strip()
+    _rate_limit(f"support:{phone or tg_id or 'anon'}", limit=5)
     async with async_session() as session:
         user = None
         if tg_id:
@@ -623,13 +694,24 @@ async def api_extra_services():
 
 @app.post("/api/extra-services/order")
 async def api_create_service_order(data: ServiceOrderReq):
+    _check_phone(data.phone)
+    _rate_limit(f"xsvc:{normalize_phone(data.phone)}", limit=5)
     async with async_session() as session:
         try:
             order = await create_service_order(session, data.service_id, data.phone, data.spot, data.comment)
             cfg = await get_app_settings(session)
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
-    return {"ok": True, "order_id": order.id, "amount": order.amount, "payment": cfg}
+    return {
+        "ok": True,
+        "order_id": order.id,
+        "amount": order.amount,
+        "payment": {
+            "sbp_phone": cfg.get("sbp_phone", ""),
+            "sbp_bank": cfg.get("sbp_bank", ""),
+            "sbp_recipient": cfg.get("sbp_recipient", ""),
+        },
+    }
 
 
 @app.post("/api/extra-services/orders/{order_id}/paid")
@@ -643,9 +725,12 @@ async def api_service_order_paid(order_id: int):
         order = res.scalar_one_or_none()
         if not order:
             raise HTTPException(status_code=404, detail="Заказ не найден")
-        if order.status == "pending":
-            order.status = "paid_by_user"
-            await session.commit()
+        if order.status != "pending":
+            # Повторное нажатие «Я оплатил» не должно дублировать уведомление админам.
+            return {"ok": True, "already": True}
+        _rate_limit(f"xsvc-paid:{order.id}", limit=3)
+        order.status = "paid_by_user"
+        await session.commit()
         svc_name = order.service.name if order.service else f"Услуга #{order.service_id}"
         phone = order.phone
         spot = order.spot or "—"
@@ -734,6 +819,29 @@ async def admin_set_payment_settings(data: PaymentSettingsReq):
         return {"ok": True}
 
 
+def parse_cameras_payload(raw: str) -> list[dict]:
+    """Разбирает cameras_json из админки и приводит его к безопасному виду."""
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Некорректный формат списка камер (ожидается JSON-массив)")
+    if not isinstance(parsed, list):
+        raise HTTPException(status_code=400, detail="Некорректный формат списка камер (ожидается JSON-массив)")
+    if len(parsed) > MAX_CAMERAS:
+        raise HTTPException(status_code=400, detail=f"Слишком много камер (максимум {MAX_CAMERAS})")
+    out = []
+    for i, item in enumerate(parsed):
+        if not isinstance(item, dict):
+            raise HTTPException(status_code=400, detail="Каждая камера должна быть объектом")
+        out.append({
+            "id": str(item.get("id") or f"cam{i + 1}")[:32],
+            "name": str(item.get("name") or f"Камера {i + 1}")[:80],
+            "location": str(item.get("location") or "")[:120],
+            "stream_url": str(item.get("stream_url") or "")[:500],
+        })
+    return out
+
+
 @app.put("/api/admin/settings", dependencies=[Depends(verify_admin)])
 async def admin_set_settings(data: SettingsReq):
     async with async_session() as session:
@@ -747,12 +855,26 @@ async def admin_set_settings(data: SettingsReq):
             settings.ADMIN_TELEGRAM_IDS = _norm
         else:
             payload.pop("bot_admin_ids", None)
+        if payload.get("cameras_json") is not None:
+            # Сохраняем только валидный JSON-массив; иначе 400 и настройки не трогаем.
+            parsed = parse_cameras_payload(payload["cameras_json"])
+            payload["cameras_json"] = json.dumps(parsed, ensure_ascii=False)
+        else:
+            payload.pop("cameras_json", None)
         await set_app_settings(session, payload)
         return {"ok": True}
 
 
 class BotAdminsReq(BaseModel):
     admin_ids: list[int]
+
+
+@app.get("/api/admin/settings", dependencies=[Depends(verify_admin)])
+async def admin_get_settings():
+    """Полные настройки для админки (включая список администраторов бота и камеры)."""
+    async with async_session() as session:
+        cfg = await get_app_settings(session)
+    return cfg
 
 
 @app.get("/api/admin/bot-admins", dependencies=[Depends(verify_admin)])
@@ -1061,16 +1183,18 @@ class VehicleGrantReq(BaseModel):
 
 @app.post("/api/admin/vehicles/{vehicle_id}/grant", dependencies=[Depends(verify_admin)])
 async def admin_grant_vehicle(vehicle_id: int, data: VehicleGrantReq):
-    from datetime import datetime, timedelta
+    if data.days <= 0 or data.days > 3650:
+        raise HTTPException(status_code=400, detail="Количество дней должно быть от 1 до 3650")
     async with async_session() as session:
         veh = await session.get(Vehicle, vehicle_id)
         if not veh:
             raise HTTPException(status_code=404, detail="Автомобиль не найден")
-        now = datetime.utcnow()
+        now = datetime.now()
         base = veh.valid_until if (veh.valid_until and veh.valid_until > now) else now
         veh.valid_until = base + timedelta(days=data.days)
-        if hasattr(veh, "overstay_status"):
-            veh.overstay_status = None
+        # overstay_status — NOT NULL, поэтому сбрасываем в 'none', а не в None
+        veh.overstay_status = "none"
+        veh.debt_since = None
         await session.commit()
         try:
             slot = await grant_access_days(session, veh.user_id, data.days)
@@ -1087,18 +1211,17 @@ async def admin_grant_vehicle(vehicle_id: int, data: VehicleGrantReq):
 
 @app.post("/api/admin/vehicles/{vehicle_id}/revoke", dependencies=[Depends(verify_admin)])
 async def admin_revoke_vehicle(vehicle_id: int):
-    from datetime import datetime
     async with async_session() as session:
         veh = await session.get(Vehicle, vehicle_id)
         if not veh:
             raise HTTPException(status_code=404, detail="Автомобиль не найден")
         uid = veh.user_id
         veh.valid_until = None
-        if hasattr(veh, "overstay_status"):
-            veh.overstay_status = None
+        veh.overstay_status = "none"
+        veh.debt_since = None
         await session.commit()
         res = await session.execute(select(Vehicle).where(Vehicle.user_id == uid))
-        now = datetime.utcnow()
+        now = datetime.now()
         active_dates = [v.valid_until for v in res.scalars().all() if v.valid_until and v.valid_until > now]
         if not active_dates:
             await revoke_access(session, uid)
@@ -1267,7 +1390,10 @@ async def worker_next():
 @app.post("/api/internal/sms/{task_id}/report", dependencies=[Depends(verify_worker)])
 async def worker_report(task_id: int, data: SmsReportReq):
     async with async_session() as session:
-        await report_sms_task(session, task_id, data.status, data.error_msg)
+        try:
+            await report_sms_task(session, task_id, data.status, data.error_msg)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
         return {"ok": True}
 
 

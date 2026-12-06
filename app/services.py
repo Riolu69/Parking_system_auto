@@ -1,4 +1,5 @@
 import json
+import math
 import re
 from datetime import datetime, timedelta
 from sqlalchemy import select, func
@@ -10,9 +11,12 @@ from app.database import (
     User, Vehicle, RtuSlot, SmsQueue, Tariff, Order, PromoCode, AppSetting, ExtraService, ServiceOrder
 )
 
+# Статусы, которые воркер модема вправе сообщить по SMS-задаче.
+SMS_REPORT_STATUSES = {"sent", "error"}
+
 
 def normalize_phone(phone: str) -> str:
-    digits = re.sub(r"\D", "", phone)
+    digits = re.sub(r"\D", "", phone or "")
     if len(digits) == 11 and digits.startswith("8"):
         digits = "7" + digits[1:]
     elif len(digits) == 10:
@@ -20,8 +24,19 @@ def normalize_phone(phone: str) -> str:
     return digits
 
 
+def is_valid_phone(phone: str) -> bool:
+    """Российский номер в нормализованном виде: 7 + 10 цифр."""
+    norm = normalize_phone(phone)
+    return len(norm) == 11 and norm.startswith("7")
+
+
 def normalize_plate(plate: str) -> str:
-    return re.sub(r"\s+", "", plate).upper()
+    return re.sub(r"\s+", "", plate or "").upper()
+
+
+def is_valid_plate(plate: str) -> bool:
+    norm = normalize_plate(plate)
+    return 4 <= len(norm) <= 12
 
 
 def calc_valid_until(tariff: Tariff, current_until: datetime | None = None) -> datetime:
@@ -197,6 +212,8 @@ async def create_order(
     tariff = await session.get(Tariff, tariff_id)
     if not tariff:
         raise ValueError("Тариф не найден")
+    if not tariff.is_active:
+        raise ValueError("Этот тариф больше не доступен")
 
     discount = 0
     applied_code = None
@@ -277,7 +294,8 @@ async def set_user_spot(session: AsyncSession, user_id: int, spot_label: str) ->
     slot = res.scalar_one_or_none()
     if not slot:
         raise ValueError("У пользователя нет активной ячейки")
-    slot.spot_label = spot_label.strip() or None
+    label = (spot_label or "").strip()[:50]
+    slot.spot_label = label or None
     await session.commit()
     return slot
 
@@ -334,19 +352,10 @@ async def grant_access_by_tariff(session: AsyncSession, user_id: int, tariff: Ta
     if slot:
         slot.valid_until = calc_valid_until(tariff, slot.valid_until)
         slot.notified_expiring = False
-        if slot.status == "active":
+        if slot.status in ("active", "pending_add"):
+            # Ячейка уже закреплена за клиентом: команду добавления не дублируем.
+            # Если она ещё не подтверждена модемом (pending_add), воркер дошлёт её из очереди.
             pass
-        elif slot.status == "pending_add":
-            existing_q = (await session.execute(
-                select(SmsQueue).where(
-                    SmsQueue.slot_number == slot.slot_number,
-                    SmsQueue.action == "add",
-                    SmsQueue.status == "pending",
-                )
-            )).scalar_one_or_none()
-            if not existing_q:
-                cmd = f"{settings.RTU_PASSWORD}A{slot.slot_number:03d}#{user.phone}#"
-                session.add(SmsQueue(slot_number=slot.slot_number, action="add", command_text=cmd))
         elif slot.status == "pending_del":
             del_qs = (await session.execute(
                 select(SmsQueue).where(
@@ -439,6 +448,8 @@ async def confirm_order(session: AsyncSession, order_id: int) -> tuple[RtuSlot, 
 
 
 async def grant_access_days(session: AsyncSession, user_id: int, days: int = 30) -> RtuSlot:
+    if not isinstance(days, int) or days <= 0 or days > 3650:
+        raise ValueError("Количество дней должно быть от 1 до 3650")
     dummy = Tariff(code="custom", name=f"{days} дн.", price=0, days=days, is_night=False)
     return await grant_access_by_tariff(session, user_id, dummy)
 
@@ -541,6 +552,8 @@ async def get_next_sms_task(session: AsyncSession) -> SmsQueue | None:
 
 
 async def report_sms_task(session: AsyncSession, task_id: int, status: str, error_msg: str | None = None):
+    if status not in SMS_REPORT_STATUSES:
+        raise ValueError(f"Недопустимый статус задачи: {status}")
     task = await session.get(SmsQueue, task_id)
     if not task:
         return
@@ -573,7 +586,6 @@ async def get_daily_tariff_price(session: AsyncSession) -> int:
 def calc_vehicle_debt(vehicle: Vehicle, daily_price: int) -> tuple[int, int]:
     if getattr(vehicle, "overstay_status", "none") != "debt" or not vehicle.debt_since:
         return 0, 0
-    import math
     diff_sec = (datetime.now() - vehicle.debt_since).total_seconds()
     days = max(1, math.ceil(max(1.0, diff_sec) / 86400.0))
     return days, days * daily_price
@@ -665,8 +677,12 @@ async def has_active_parking_access(session: AsyncSession, user: User | None) ->
     if slot is None:
         s_res = await session.execute(select(RtuSlot).where(RtuSlot.user_id == user.id))
         slot = s_res.scalar_one_or_none()
-    if slot and slot.status != "free" and (slot.valid_until is None or slot.valid_until > now):
+    if slot and slot.status == "active" and (slot.valid_until is None or slot.valid_until > now):
         return True
+    # Если ячейка закреплена, но ещё не подтверждена модемом (pending_add/pending_del),
+    # доступа нет: номер ещё не добавлен в RTU5024.
+    if slot is not None:
+        return False
     vehicles = getattr(user, "vehicles", None)
     if vehicles is None:
         v_res = await session.execute(select(Vehicle).where(Vehicle.user_id == user.id))
