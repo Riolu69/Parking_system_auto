@@ -1130,6 +1130,7 @@
             <div class="card-head" style="margin-bottom:10px;"><h2>Помощь и поддержка</h2></div>
             <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Есть вопрос по оплате, шлагбауму или парковочному месту?</p>
             <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openHelpModal()">Написать администратору</button>
+            <a href="/requisites" class="btn btn-secondary" style="width:100%;margin-top:8px;">Реквизиты</a>
           </div>
         </div>
       </div>
@@ -1254,6 +1255,10 @@
             <div style="padding-top:14px;border-top:1px solid var(--border);">
               <label for="set-privacy-text" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Текст политики конфиденциальности</label>
               <textarea id="set-privacy-text" rows="7" placeholder="Текст политики конфиденциальности..." style="width:100%;resize:vertical;"></textarea>
+            </div>
+            <div style="padding-top:14px;border-top:1px solid var(--border);margin-top:14px;">
+              <label for="set-requisites-text" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Реквизиты (страница /requisites)</label>
+              <textarea id="set-requisites-text" rows="6" placeholder="ИНН, ОГРН, расчётный счёт, контакты..." style="width:100%;resize:vertical;"></textarea>
             </div>
           </div>
 
@@ -2138,6 +2143,7 @@
         if (!document.getElementById('set-desc-text')?.value) setValue('set-desc-text', d.description_text);
         if (!document.getElementById('set-contract-text')?.value) setValue('set-contract-text', d.contract_text);
         if (!document.getElementById('set-privacy-text')?.value) setValue('set-privacy-text', d.privacy_text);
+        if (!document.getElementById('set-requisites-text')?.value) setValue('set-requisites-text', d.requisites_text);
         if (!document.getElementById('set-bot-user')?.value) setValue('set-bot-user', publicBotUsername);
         publicDocsLoaded = true;
       } catch (e) {
@@ -2196,6 +2202,7 @@
         setValue('set-desc-text', cfg.description_text);
         setValue('set-contract-text', cfg.contract_text);
         setValue('set-privacy-text', cfg.privacy_text);
+        setValue('set-requisites-text', cfg.requisites_text);
       } else {
         note('настройки', cfgRes);
         // Формы не должны оставаться пустыми и не должны затирать данные при сохранении.
@@ -2450,6 +2457,7 @@
           description_text: document.getElementById('set-desc-text').value,
           contract_text: document.getElementById('set-contract-text').value,
           privacy_text: document.getElementById('set-privacy-text')?.value ?? '',
+          requisites_text: document.getElementById('set-requisites-text')?.value ?? '',
         }),
       });
       if (!r.ok) {
@@ -3478,6 +3486,7 @@
         description_text: document.getElementById('set-desc-text').value,
         contract_text: document.getElementById('set-contract-text').value,
         privacy_text: document.getElementById('set-privacy-text')?.value ?? '',
+        requisites_text: document.getElementById('set-requisites-text')?.value ?? '',
         bot_admin_ids: collectBotAdminIds(),
         cameras_json: JSON.stringify(cameras),
       };

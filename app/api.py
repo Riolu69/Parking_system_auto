@@ -196,6 +196,7 @@ class SettingsReq(BaseModel):
     description_text: str = Field(default="", max_length=5000)
     contract_text: str = Field(default="", max_length=20000)
     privacy_text: str = Field(default="", max_length=20000)
+    requisites_text: str = Field(default="", max_length=20000)
     bot_admin_ids: str | None = Field(default=None, max_length=1000)
     cameras_json: str | None = Field(default=None, max_length=20000)
 
@@ -491,6 +492,7 @@ async def api_public_settings():
         "max_spots": cfg.get("max_spots", 200),
         "description_enabled": cfg.get("description_enabled", False),
         "description_text": cfg.get("description_text", ""),
+        "requisites_text": cfg.get("requisites_text", ""),
         "contract_text": cfg.get("contract_text", ""),
         "privacy_text": cfg.get("privacy_text", ""),
     }
@@ -1465,3 +1467,50 @@ async def worker_incoming(data: IncomingSmsReq):
     worker_state["last_incoming_sms"] = msg
     logger.info(f"Входящая SMS на RX100-R4: {msg}")
     return {"ok": True}
+
+
+@app.get("/requisites")
+async def requisites_page():
+    from fastapi.responses import HTMLResponse
+    import html as _html
+    async with async_session() as session:
+        cfg = await get_app_settings(session)
+    raw = (cfg.get("requisites_text") or "").strip() or "Реквизиты пока не заполнены в панели администратора."
+    safe_text = _html.escape(raw)
+    page = f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Реквизиты — Лесная Парковка</title>
+  <link rel="icon" type="image/png" href="/static/lesnaya_logo.png" />
+  <style>
+    :root {{ color-scheme: light dark; }}
+    body {{
+      margin: 0; padding: 24px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #0f1712; color: #f5f5f7; line-height: 1.6;
+    }}
+    .box {{
+      max-width: 720px; margin: 0 auto; padding: 24px;
+      background: rgba(28, 28, 30, 0.88); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+    }}
+    h1 {{ margin: 0 0 16px; font-size: 22px; }}
+    .body {{ white-space: pre-wrap; font-size: 14px; color: #e5e5ea; }}
+    .back {{
+      display: inline-block; margin-top: 20px; padding: 10px 18px;
+      border-radius: 99px; background: #1f6b3b; color: #fff;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+    }}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Реквизиты</h1>
+    <div class="body">{safe_text}</div>
+    <a class="back" href="/">← На главную</a>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=page)
