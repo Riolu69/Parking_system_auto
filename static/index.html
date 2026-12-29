@@ -2575,18 +2575,35 @@
     }
 
     async function saveTariff(id, isNight) {
-      await fetch(`/api/admin/tariffs/${id}`, {
-        method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass()},
-        body: JSON.stringify({
-          name: document.getElementById(`tn-${id}`).value.trim(),
-          description: document.getElementById(`tdesc-${id}`).value.trim(),
-          price: parseInt(document.getElementById(`tp-${id}`).value, 10) || 0,
-          days: parseInt(document.getElementById(`td-${id}`).value, 10) || 0,
-          is_night: !!isNight,
-          is_active: document.getElementById(`tact-${id}`).checked,
-        }),
+      const cur = (admTariffs || []).find(item => item.id === id) || {};
+      const nameEl = document.getElementById(`t-name-${id}`) || document.getElementById(`tn-${id}`);
+      const descEl = document.getElementById(`t-desc-${id}`) || document.getElementById(`tdesc-${id}`);
+      const priceEl = document.getElementById(`t-price-${id}`) || document.getElementById(`tp-${id}`);
+      const daysEl = document.getElementById(`t-days-${id}`) || document.getElementById(`td-${id}`);
+      const activeEl = document.getElementById(`t-active-${id}`) || document.getElementById(`tact-${id}`);
+      const payload = {
+        name: (nameEl ? nameEl.value : (cur.name || '')).trim(),
+        description: (descEl ? descEl.value : (cur.description || '')).trim(),
+        price: parseInt(priceEl ? priceEl.value : (cur.price ?? 0), 10) || 0,
+        days: parseInt(daysEl ? daysEl.value : (cur.days ?? 1), 10) || 0,
+        is_night: isNight !== undefined ? !!isNight : !!cur.is_night,
+        is_active: activeEl ? !!activeEl.checked : !!cur.is_active,
+      };
+      if (!payload.name) {
+        alert('Укажите название тарифа');
+        return;
+      }
+      const r = await fetch(`/api/admin/tariffs/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json', 'X-Admin-Password': getAdminPass()},
+        body: JSON.stringify(payload),
       });
-      loadAdmin();
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        alert('Ошибка сохранения тарифа: ' + (err.detail || r.status));
+        return;
+      }
+      await loadAdmin();
     }
 
     async function deleteTariff(id) {

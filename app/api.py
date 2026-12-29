@@ -591,7 +591,7 @@ async def api_register(data: RegisterReq):
             raise HTTPException(status_code=400, detail=str(e))
         cfg = await get_app_settings(session)
         return_url = (settings.public_base_url or "") + "/" if settings.public_base_url else None
-        pay_res = await create_payment_for_order(session, order, return_url=return_url)
+        pay_res = await create_payment_for_order(session, order, return_url=return_url, phone=user.phone)
         # Клиенту нужны только реквизиты для ручного перевода по СБП,
         # поэтому отдаём белый список, а не весь словарь настроек.
         payment_info = {
@@ -1514,3 +1514,31 @@ async def requisites_page():
 </body>
 </html>"""
     return HTMLResponse(content=page)
+
+
+@app.post("/api/payments/webhook/yookassa")
+async def yookassa_webhook(request: dict):
+    event = request.get("event")
+    obj = request.get("object") or {}
+    if event != "payment.succeeded":
+        return {"ok": True}
+
+    metadata = obj.get("metadata") or {}
+    order_id_raw = metadata.get("order_id")
+    if not order_id_raw:
+        return {"ok": True}
+
+    try:
+        order_id = int(order_id_raw)
+    except ValueError:
+        return {"ok": True}
+
+    async with async_session() as session:
+        try:
+            order = await confirm_order(session, order_id)
+        except Exception as e:
+            logger.error(f"YooKassa webhook confirm_order error for #{order_id}: {e}")
+            return {"ok": True}
+
+    await notify_admins_order(order)
+    return {"ok": True}

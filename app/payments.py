@@ -45,7 +45,7 @@ def _http_post_json(url: str, payload: dict, headers: dict | None = None) -> tup
         return 0, {"description": str(e)}
 
 
-async def create_payment_for_order(session, order, return_url: str) -> dict:
+async def create_payment_for_order(session, order, return_url: str, phone: str | None = None) -> dict:
     cfg = await load_payment_cfg(session)
     provider = cfg["pay_provider"]
     amount_str = f"{float(order.amount):.2f}"
@@ -59,12 +59,42 @@ async def create_payment_for_order(session, order, return_url: str) -> dict:
         if not shop_id or not secret:
             return {"provider": "yookassa", "payment_url": None, "error": "В админке не заполнены Shop ID и Secret Key для ЮKassa."}
         auth = base64.b64encode(f"{shop_id}:{secret}".encode()).decode()
+        customer = {}
+        email = (getattr(order, "email", None) or "").strip()
+        phone_raw = (phone or getattr(order, "phone", None) or "").strip()
+        phone_digits = "".join(ch for ch in phone_raw if ch.isdigit())
+        if email:
+            customer["email"] = email
+        if phone_digits:
+            if len(phone_digits) == 11 and phone_digits.startswith("8"):
+                phone_digits = "7" + phone_digits[1:]
+            customer["phone"] = phone_digits
+        if not customer:
+            return {
+                "provider": "yookassa",
+                "payment_url": None,
+                "error": "Для формирования чека ЮKassa укажите email или телефон клиента.",
+            }
+
         payload = {
             "amount": {"value": amount_str, "currency": "RUB"},
             "capture": True,
             "confirmation": {"type": "redirect", "return_url": return_url},
             "description": desc,
             "metadata": {"order_id": str(order.id)},
+            "receipt": {
+                "customer": customer,
+                "items": [
+                    {
+                        "description": desc[:128],
+                        "quantity": "1.00",
+                        "amount": {"value": amount_str, "currency": "RUB"},
+                        "vat_code": 1,
+                        "payment_mode": "full_payment",
+                        "payment_subject": "service",
+                    }
+                ],
+            },
         }
         status, resp = await asyncio.to_thread(
             _http_post_json,
