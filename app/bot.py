@@ -14,6 +14,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
+from app.payments import create_payment_for_order
 from app.database import async_session, User, Tariff, Order, RtuSlot
 from app.services import (
     register_user_and_car, create_order, validate_promo_code, parse_tariff_ids,
@@ -476,18 +477,36 @@ async def on_accept_offer(callback: CallbackQuery):
     if offer_url:
         kb_rows.insert(0, [InlineKeyboardButton(text="📄 Договор оферты", url=offer_url)])
     kb = InlineKeyboardMarkup(inline_keyboard=kb_rows)
+    async with async_session() as _pay_sess:
+        _pay_user = await _pay_sess.get(User, order.user_id)
+        _pay_phone = _pay_user.phone if _pay_user else None
+        _return_url = (settings.public_base_url or "").rstrip("/") + "/" if settings.public_base_url else "https://xn----7sbbajo2bbcvpjoi6s.xn--p1ai/"
+        pay_res = await create_payment_for_order(_pay_sess, order, return_url=_return_url, phone=_pay_phone)
+
     await callback.message.edit_text(
         f"Заявка #{order.id}\n"
         f"Тариф: {tariff_name}{desc_line}{promo_line}\n"
         f"К оплате: {order.amount} ₽\n"
         f"Договор оферты: принят ✅\n\n"
-        f"{offer_line}"
-        f"Перевод по СБП:\n"
-        f"Номер: {cfg['sbp_phone']}\n"
-        f"Банк: {cfg['sbp_bank']}\n"
-        f"Получатель: {cfg['sbp_recipient']}\n\n"
-        f"После перевода нажмите кнопку «Я оплатил» ниже.",
-        reply_markup=kb,
+        f"{offer_line}" + (
+
+            f"Нажмите кнопку «💳 Оплатить онлайн» ниже для оплаты через ЮKassa.\n"
+            f"После оплаты доступ активируется автоматически."
+            if pay_res.get("payment_url")
+            else (
+                f"Перевод по СБП:\n"
+                f"Номер: {cfg['sbp_phone']}\n"
+                f"Банк: {cfg['sbp_bank']}\n"
+                f"Получатель: {cfg['sbp_recipient']}\n\n"
+                f"После перевода нажмите кнопку «Я оплатил» ниже."
+                + (f"\n\n(Онлайн-оплата недоступна: {pay_res['error']})" if pay_res.get("error") else "")
+            )
+        ),
+        reply_markup=(
+            InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="💳 Оплатить онлайн", url=pay_res["payment_url"])]])
+            if pay_res.get("payment_url")
+            else kb
+        ),
     )
     await callback.answer("Договор принят")
 
