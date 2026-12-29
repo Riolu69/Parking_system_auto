@@ -3225,7 +3225,7 @@
 
     
     let contractUnlocked = false;
-    let contractTimerSec = 10;
+    let contractTimerSec = 5;
     let contractScrolledBottom = false;
     let contractIntervalId = null;
 
@@ -3287,7 +3287,7 @@
       syncModalScrollLock();
       if (bodyEl) bodyEl.scrollTop = 0;
       stopContractTimer();
-      contractTimerSec = 10;
+      contractTimerSec = 5;
       contractScrolledBottom = false;
       updateContractAcceptBtn();
       setTimeout(() => {
@@ -3566,9 +3566,9 @@
       </div>
       <div class="contract-body" id="contract-text" onscroll="checkContractReadState()">Загрузка текста договора…</div>
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span id="contract-read-status" style="font-size:12px; color:var(--muted);">Пролистайте до конца и подождите 10 сек</span>
+        <span id="contract-read-status" style="font-size:12px; color:var(--muted);">Пролистайте до конца и подождите 5 сек</span>
         <div style="display:flex; gap:8px;">
-          <button type="button" id="contract-accept-btn" class="btn btn-sm btn-ok" disabled style="opacity:0.45; cursor:not-allowed;" onclick="acceptContractAndClose()">Принять условия (10с)</button>
+          <button type="button" id="contract-accept-btn" class="btn btn-sm btn-ok" disabled style="opacity:0.45; cursor:not-allowed;" onclick="acceptContractAndClose()">Принять условия (5с)</button>
         </div>
       </div>
     </div>
